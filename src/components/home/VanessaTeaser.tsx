@@ -6,6 +6,7 @@ import type { LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ROUTES } from '@/config/constants'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
+import { VanessaAvatar } from '@/components/chat/VanessaAvatar'
 
 const MISSIONS: { icon: LucideIcon; title: string; text: string }[] = [
   {
@@ -85,12 +86,7 @@ export function VanessaTeaser() {
             </div>
 
             <div className="flex gap-2.5">
-              <span
-                className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 font-display text-sm font-extrabold text-white"
-                aria-hidden="true"
-              >
-                V
-              </span>
+              <VanessaAvatar className="mt-1" />
               <p className="max-w-[85%] rounded-3xl rounded-bl-md border border-sable-200 bg-sable-50 px-4 py-3 text-[15px] text-sable-900">
                 Ça tombe bien ! Dis-moi, tu préfères une balade en pirogue ou plutôt une plage
                 tranquille ? Et tu as combien de jours ? Avec ça, je te propose les sites qui collent

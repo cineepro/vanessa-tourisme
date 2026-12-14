@@ -10,6 +10,7 @@ import type { ChatMode } from '@/types'
 import { LocationConsent } from './LocationConsent'
 import { MessageBubble } from './MessageBubble'
 import { QuickPrompts } from './QuickPrompts'
+import { VanessaAvatar } from './VanessaAvatar'
 
 interface ChatWindowProps {
   className?: string
@@ -132,12 +133,7 @@ export function ChatWindow({ className, initialMode, initialPrompt }: ChatWindow
             </div>
           ) : isEmpty ? (
             <div className="flex flex-col items-center px-2 py-8 text-center">
-              <span
-                className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-600 font-display text-3xl font-extrabold text-white"
-                aria-hidden="true"
-              >
-                V
-              </span>
+              <VanessaAvatar className="h-28 w-28" />
               <h2 className="mt-4 text-2xl font-bold text-sable-900">Salut, moi c’est Vanessa !</h2>
               <p className="mt-2 max-w-md text-sable-600">
                 Dis-moi ce que tu veux vivre au Bénin, je te propose le site qui te correspond, et je reste
@@ -158,12 +154,7 @@ export function ChatWindow({ className, initialMode, initialPrompt }: ChatWindow
 
           {isSending && (
             <div className="flex items-end gap-2.5" role="status">
-              <span
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 font-display text-sm font-extrabold text-white"
-                aria-hidden="true"
-              >
-                V
-              </span>
+              <VanessaAvatar />
               <div className="flex items-center gap-1.5 rounded-3xl rounded-bl-md border border-sable-200 bg-white px-4 py-3.5">
                 {[0, 1, 2].map((dot) => (
                   <span

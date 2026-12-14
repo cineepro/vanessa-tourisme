@@ -6,6 +6,7 @@ import { cn } from '@/lib/cn'
 import { formatTime } from '@/lib/format'
 import type { Message, MessageFeedback } from '@/types'
 import { SuggestedPlaces, SuggestedSites } from './SuggestedSites'
+import { VanessaAvatar } from './VanessaAvatar'
 
 interface MessageBubbleProps {
   message: Message
@@ -61,12 +62,7 @@ export function MessageBubble({ message, onRate }: MessageBubbleProps) {
   return (
     <div className={cn('flex gap-2.5', isUser ? 'justify-end' : 'justify-start')}>
       {!isUser && (
-        <span
-          className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 font-display text-sm font-extrabold text-white"
-          aria-hidden="true"
-        >
-          V
-        </span>
+        <VanessaAvatar className="mt-1" />
       )}
 
       <div className={cn('max-w-[85%] space-y-2 sm:max-w-[75%]', isUser && 'items-end')}>
