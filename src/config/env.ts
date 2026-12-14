@@ -12,6 +12,15 @@ const raw = import.meta.env
 const clean = (value: string | undefined): string => (value ?? '').trim()
 const pick = (value: string | undefined, fallback: string): string => clean(value) || fallback
 
+/**
+ * Appwrite appelle une function par son ID, pas par son nom. Si la variable est absente
+ * ou contient seulement le nom, on utilise l'ID réel du projet.
+ */
+const fnId = (value: string | undefined, name: string, id: string): string => {
+  const v = clean(value)
+  return !v || v === name ? id : v
+}
+
 export const env = {
   appwriteEndpoint:
     clean(raw.VITE_APPWRITE_ENDPOINT) || 'https://cloud.appwrite.io/v1',
@@ -60,10 +69,10 @@ export const env = {
 
   /** IDs des Appwrite Functions */
   fn: {
-    chat: clean(raw.VITE_FN_TOUR_CHAT) || 'tour-chat',
-    createBooking: clean(raw.VITE_FN_CREATE_BOOKING) || 'tour-create-booking',
-    bookingStatus: clean(raw.VITE_FN_BOOKING_STATUS) || 'tour-booking-status',
-    review: clean(raw.VITE_FN_REVIEW) || 'tour-review',
+    chat: fnId(raw.VITE_FN_TOUR_CHAT, 'tour-chat', '6b05f350003b20cab0ac'),
+    createBooking: fnId(raw.VITE_FN_CREATE_BOOKING, 'tour-create-booking', '6b1f1a9a000e9d790517'),
+    bookingStatus: fnId(raw.VITE_FN_BOOKING_STATUS, 'tour-booking-status', '6b1f1ce8000dffe9a1a1'),
+    review: fnId(raw.VITE_FN_REVIEW, 'tour-review', '6b1f1e9f0011b1b36049'),
   },
 
   isDev: raw.DEV,
