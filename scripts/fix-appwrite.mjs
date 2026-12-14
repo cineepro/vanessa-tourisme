@@ -26,8 +26,7 @@ async function api(method, path, body) {
   return data
 }
 
-const SUPER = 'team:6af717e7000b8708260e'
-const AGENCY_TEAM = 'team:6af717d500156d551c74'
+const SUPER = 'label:superadmin' // voir aussi scripts/set-superadmin.mjs
 
 /* ---------- 1. Permissions des collections ---------- */
 // documentSecurity = true : chaque document porte ses propres droits (posés par le site et les functions)
@@ -38,7 +37,7 @@ const COLLECTIONS = {
   '6af8a17200257532398c': ['tour_bookings', []],
   '6af8bae50022e76248c2': ['tour_reviews', []],
   '6af8d5720023b6896136': ['tour_notifications', []],
-  '6af8b88a0001c9f826df': ['tour_payments', [`read("${SUPER}")`, `read("${AGENCY_TEAM}")`]],
+  '6af8b88a0001c9f826df': ['tour_payments', [`read("${SUPER}")`]],
   '6af713dc001f1effb78f': [
     'tour_agencies',
     ['read("any")', `create("${SUPER}")`, `update("${SUPER}")`, `delete("${SUPER}")`],
