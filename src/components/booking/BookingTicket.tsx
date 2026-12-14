@@ -55,6 +55,16 @@ export function BookingTicket({ booking, className }: { booking: Booking; classN
       doc.setFontSize(20)
       doc.text('Vanessa Tourisme', 15, 18)
 
+      // Logo à droite de l'en-tête ; le billet reste valable s'il ne charge pas
+      try {
+        const logo = new Image()
+        logo.src = '/icon-192.png'
+        await logo.decode()
+        doc.addImage(logo, 'PNG', 172, 2, 24, 24)
+      } catch {
+        /* sans logo */
+      }
+
       doc.setTextColor(30, 30, 30)
       doc.setFontSize(12)
       doc.text('Billet de réservation', 15, 44)

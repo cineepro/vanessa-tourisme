@@ -11,17 +11,28 @@ export function Logo({ className, light = false }: { className?: string; light?:
       aria-label={`${APP_NAME} - accueil`}
       className={cn('inline-flex items-center gap-2.5', className)}
     >
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 font-display text-lg font-extrabold text-white">
-        V
-        <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-accent-400" />
-      </span>
-      <span
-        className={cn(
-          'font-display text-lg font-bold leading-none tracking-tight',
-          light ? 'text-white' : 'text-sable-900',
-        )}
-      >
-        Vanessa <span className={light ? 'text-accent-300' : 'text-primary-700'}>Tourisme</span>
+      {/* Sur fond sombre, la silhouette noire a besoin d'une pastille blanche */}
+      <img
+        src="/brand/vanessa-mark.png"
+        alt=""
+        width={171}
+        height={192}
+        className={cn('h-12 w-auto', light && 'h-14 rounded-xl bg-white p-1.5')}
+      />
+      <span className="flex flex-col gap-1">
+        <img
+          src={light ? '/brand/vanessa-wordmark-white.png' : '/brand/vanessa-wordmark.png'}
+          alt=""
+          className="h-4 w-auto self-start"
+        />
+        <span
+          className={cn(
+            'font-display text-[0.7rem] font-bold uppercase leading-none tracking-[0.3em]',
+            light ? 'text-accent-300' : 'text-primary-700',
+          )}
+        >
+          Tourisme
+        </span>
       </span>
     </Link>
   )
