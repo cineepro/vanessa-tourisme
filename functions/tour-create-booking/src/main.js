@@ -227,7 +227,7 @@ export default async ({ req, res, log, error }) => {
       adults: input.adults,
       children: input.children,
       unitPrice: price.unitPrice,
-      childUnitPrice: price.childUnitPrice,
+      childUnitPrice: price.childUnitPrice ?? 0, // colonne obligatoire ; 0 pour un tarif de groupe
       totalAmount: price.total,
       currency: offer.currency,
       status: confirmedNow ? 'confirmed' : 'pending',
