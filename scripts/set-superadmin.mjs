@@ -95,13 +95,31 @@ if (failures) {
   process.exit(1)
 }
 
+// Appwrite expose les mêmes données via deux API, avec des droits de clé différents :
+// « tables » (tables.read/write) et l’ancienne « collections » (collections.read/write).
+const TABLE_APIS = [
+  { path: (id) => `/tablesdb/${DB}/tables/${id}`, security: 'rowSecurity' },
+  { path: (id) => `/databases/${DB}/collections/${id}`, security: 'documentSecurity' },
+]
+
+async function readTable(id) {
+  const errors = []
+  for (const source of TABLE_APIS) {
+    try {
+      return { ...source, table: await api('GET', source.path(id)) }
+    } catch (e) {
+      errors.push(e.message)
+    }
+  }
+  throw new Error(errors.join('\n            '))
+}
+
 for (const [id, [name, permissions]] of Object.entries(COLLECTIONS)) {
   await step(name, async () => {
-    const path = `/databases/${DB}/collections/${id}`
-    const c = await api('GET', path)
-    if (same(c.$permissions, permissions)) return console.log('  ok')
+    const { path, security, table } = await readTable(id)
+    if (same(table.$permissions, permissions)) return console.log('  ok')
     await change(`permissions [${permissions.join(', ')}]`, () =>
-      api('PUT', path, { name: c.name, permissions, documentSecurity: c.documentSecurity, enabled: c.enabled }),
+      api('PUT', path(id), { name: table.name, permissions, [security]: table[security], enabled: table.enabled }),
     )
   })
 }
