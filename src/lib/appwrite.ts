@@ -59,6 +59,9 @@ export function getErrorMessage(error: unknown): string {
 
   if (error instanceof AppwriteException) {
     switch (error.type) {
+      case 'user_unauthorized':
+        // Appwrite répond 401 aussi pour un refus de permission : ce n'est pas la session
+        return 'Vous n’avez pas la permission d’accéder à ces données.'
       case 'user_invalid_credentials':
         return 'Email ou mot de passe incorrect.'
       case 'user_already_exists':

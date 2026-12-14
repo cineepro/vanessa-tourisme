@@ -8,29 +8,47 @@
 // ╚══════════════════════════════════════════════════════════════════════════╝
 //
 // Variables d'environnement :
-//   VANESSA_API_URL          adresse complète de l'API (obligatoire)
-//   VANESSA_API_KEY          clé d'accès (facultatif si l'API est ouverte)
-//   VANESSA_API_KEY_HEADER   en-tête portant la clé (défaut : Authorization)
-//   VANESSA_API_KEY_PREFIX   préfixe de la valeur (défaut : "Bearer "). Mettre vide pour un en-tête type x-api-key.
-//   VANESSA_API_MODEL        nom du modèle, si votre API en demande un (facultatif)
-//   VANESSA_TIMEOUT_MS       délai maximum d'attente (défaut : 45000)
+//   VANESSA_API_URL          https://api.kinemaplus.com/v1 (obligatoire)
+//   VANESSA_API_KEY          clé cp_live_... (obligatoire)
+//   VANESSA_API_KEY_HEADER   en-tête portant la clé (défaut : x-api-key)
+//   VANESSA_API_KEY_PREFIX   préfixe de la valeur (défaut : aucun)
+//   VANESSA_MAX_TOKENS       longueur maximale d'une réponse (défaut : 700)
+//   VANESSA_TIMEOUT_MS       délai maximum d'attente (défaut : 25000)
 import { HttpError } from './utils.js'
 
+/** Limite imposée par vanessa-api au champ `context`. */
+const MAX_CONTEXT = 2000
+
 /**
- * Corps envoyé à l'API. Il contient à la fois une forme « simple » (message / system / history)
- * et une forme « messages » (style chat), pour être accepté par la plupart des API.
+ * vanessa-api n'accepte pas de message `system` : les consignes passent par `context`
+ * (2000 caractères au maximum). Le reste (sites, lieux, articles...) est joint au
+ * message courant, clairement séparé de ce qu'écrit le touriste.
  */
-export function buildRequestBody({ system, history, message, user, mode }) {
-  const model = process.env.VANESSA_API_MODEL
+export function splitSystem(system) {
+  const context = []
+  const data = []
+  let size = 0
+  for (const part of String(system || '').split('\n\n')) {
+    if (data.length === 0 && size + part.length + 2 <= MAX_CONTEXT) {
+      context.push(part)
+      size += part.length + 2
+    } else {
+      data.push(part)
+    }
+  }
+  return { context: context.join('\n\n'), data: data.join('\n\n') }
+}
+
+/** Corps attendu par vanessa-api : { messages, context, max_tokens }. */
+export function buildRequestBody({ system, history, message }) {
+  const { context, data } = splitSystem(system)
+  const content = data
+    ? `[INFORMATIONS DE LA PLATEFORME, non écrites par le touriste]\n${data}\n\n[MESSAGE DU TOURISTE]\n${message}`
+    : message
   return {
-    ...(model ? { model } : {}),
-    source: 'vanessa-tourisme',
-    mode,
-    user: { id: user.id, name: user.name },
-    system,
-    message,
-    history,
-    messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: message }],
+    context,
+    messages: [...history, { role: 'user', content }],
+    max_tokens: Number(process.env.VANESSA_MAX_TOKENS) || 700,
   }
 }
 
@@ -70,7 +88,7 @@ function extractUsage(data) {
 }
 
 /** Appelle Vanessa. Renvoie { reply, tokensIn, tokensOut, conversationId? }. */
-export async function askVanessa({ system, history, message, user, mode }) {
+export async function askVanessa({ system, history, message }) {
   const url = process.env.VANESSA_API_URL
   if (!url) {
     throw new HttpError(503, 'VANESSA_UNAVAILABLE', 'Vanessa n’est pas disponible pour le moment. Réessayez bientôt.')
@@ -79,20 +97,20 @@ export async function askVanessa({ system, history, message, user, mode }) {
   const headers = { 'content-type': 'application/json', accept: 'application/json' }
   const key = process.env.VANESSA_API_KEY
   if (key) {
-    const name = process.env.VANESSA_API_KEY_HEADER || 'Authorization'
-    const prefix = process.env.VANESSA_API_KEY_PREFIX ?? 'Bearer '
+    const name = process.env.VANESSA_API_KEY_HEADER || 'x-api-key'
+    const prefix = process.env.VANESSA_API_KEY_PREFIX ?? ''
     headers[name] = `${prefix}${key}`
   }
 
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), Number(process.env.VANESSA_TIMEOUT_MS) || 45_000)
+  const timer = setTimeout(() => controller.abort(), Number(process.env.VANESSA_TIMEOUT_MS) || 25_000)
 
   let response
   try {
     response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify(buildRequestBody({ system, history, message, user, mode })),
+      body: JSON.stringify(buildRequestBody({ system, history, message })),
       signal: controller.signal,
     })
   } catch (e) {

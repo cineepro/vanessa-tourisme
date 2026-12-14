@@ -33,5 +33,8 @@ Thumbs.db
 *.suo
 *.sw?
 
+# Patchs appliques a la main
+*.patch
+
 # Archives de deploiement des functions
 functions/**/*.tar.gz
