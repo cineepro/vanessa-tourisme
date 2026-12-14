@@ -40,6 +40,7 @@ export const FUNCTIONS = {
   createBooking: env.fn.createBooking,
   bookingStatus: env.fn.bookingStatus,
   review: env.fn.review,
+  agencyAdmin: env.fn.agencyAdmin,
 } as const
 
 export type CollectionKey = keyof typeof COLLECTIONS

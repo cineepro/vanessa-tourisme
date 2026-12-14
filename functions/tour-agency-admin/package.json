@@ -1,0 +1,8 @@
+{
+  "name": "tour-agency-admin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vanessa Tourisme : créer une agence et gérer son équipe.",
+  "main": "src/main.js"
+}

@@ -8,12 +8,16 @@ import {
   LayoutDashboard,
   MessageSquareQuote,
   Settings,
+  Plus,
   Tag,
   TriangleAlert,
+  UserPlus,
   Users,
   type LucideIcon,
 } from 'lucide-react'
 
+import { CreateAgencyModal } from '@/components/agency/CreateAgencyModal'
+import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageLoader } from '@/components/ui/Spinner'
 import { ROUTES } from '@/config/constants'
@@ -31,6 +35,7 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: `${ROUTES.agency}/guides`, label: 'Guides', icon: Users },
   { to: `${ROUTES.agency}/offres`, label: 'Offres et tarifs', icon: Tag },
   { to: `${ROUTES.agency}/avis`, label: 'Avis', icon: MessageSquareQuote },
+  { to: `${ROUTES.agency}/equipe`, label: 'Équipe', icon: UserPlus },
   { to: `${ROUTES.agency}/parametres`, label: 'Paramètres', icon: Settings },
 ]
 
@@ -50,6 +55,7 @@ export default function AgencyLayout() {
 
   const { role: userRole, memberships } = useAuth()
   const [selectedId, setSelectedId] = useState<string | null>(readStoredAgency)
+  const [creating, setCreating] = useState(false)
 
   const memberKey = memberships.map((m) => `${m.agencyId}:${m.role}`).join(',')
   const { data: agencies, isLoading, error, reload } = useAsync(
@@ -84,6 +90,28 @@ export default function AgencyLayout() {
     }
   }, [agency, agencies, memberships, userRole, reload])
 
+  const isSuperadmin = userRole === 'superadmin'
+  const createButton = isSuperadmin && (
+    <Button variant="secondary" leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={() => setCreating(true)}>
+      Nouvelle agence
+    </Button>
+  )
+  const createModal = isSuperadmin && (
+    <CreateAgencyModal
+      open={creating}
+      onClose={() => setCreating(false)}
+      onCreated={(agencyId) => {
+        setSelectedId(agencyId)
+        try {
+          sessionStorage.setItem(STORAGE_KEY, agencyId)
+        } catch {
+          /* stockage indisponible */
+        }
+        reload()
+      }}
+    />
+  )
+
   if (isLoading && !agencies) return <PageLoader />
 
   if (error) {
@@ -102,6 +130,8 @@ export default function AgencyLayout() {
           title="Aucune agence associée à votre compte"
           description="Demandez à ASILLIA de vous ajouter à l’équipe de votre agence, puis reconnectez-vous."
         />
+        <div className="mt-4 flex justify-center">{createButton}</div>
+        {createModal}
       </div>
     )
   }
@@ -117,23 +147,27 @@ export default function AgencyLayout() {
             <h1 className="truncate text-2xl font-bold text-sable-900 sm:text-3xl">{value.agency.name}</h1>
           </div>
 
-          {value.agencies.length > 1 && (
-            <label className="text-sm font-medium text-sable-700">
-              <span className="sr-only">Changer d’agence</span>
-              <select
-                value={value.agency.$id}
-                onChange={(event) => value.selectAgency(event.target.value)}
-                className="h-11 rounded-full border border-sable-300 bg-white px-4 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/20"
-              >
-                {value.agencies.map((item) => (
-                  <option key={item.$id} value={item.$id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {value.agencies.length > 1 && (
+              <label className="text-sm font-medium text-sable-700">
+                <span className="sr-only">Changer d’agence</span>
+                <select
+                  value={value.agency.$id}
+                  onChange={(event) => value.selectAgency(event.target.value)}
+                  className="h-11 rounded-full border border-sable-300 bg-white px-4 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/20"
+                >
+                  {value.agencies.map((item) => (
+                    <option key={item.$id} value={item.$id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {createButton}
+          </div>
         </header>
+        {createModal}
 
         {inactive && (
           <div

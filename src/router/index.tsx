@@ -54,6 +54,7 @@ const AgencyOffersPage = lazy(() => import('@/pages/agency/OffersAdminPage'))
 const AgencyBookingsPage = lazy(() => import('@/pages/agency/BookingsAdminPage'))
 const AgencyReviewsPage = lazy(() => import('@/pages/agency/ReviewsAdminPage'))
 const AgencySettingsPage = lazy(() => import('@/pages/agency/SettingsPage'))
+const AgencyTeamPage = lazy(() => import('@/pages/agency/TeamPage'))
 
 /* ------------------------------------------------------------
    Utilitaires
@@ -137,6 +138,7 @@ export const AppRouter = () => {
                 <Route path="offres" element={<AgencyOffersPage />} />
                 <Route path="reservations" element={<AgencyBookingsPage />} />
                 <Route path="avis" element={<AgencyReviewsPage />} />
+                <Route path="equipe" element={<AgencyTeamPage />} />
                 <Route path="parametres" element={<AgencySettingsPage />} />
               </Route>
             </Route>
