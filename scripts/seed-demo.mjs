@@ -4,6 +4,8 @@
 // des lieux utiles et des articles) pour tester le site de bout en bout.
 // Tous les documents ont un ID commençant par « demo_ » : on peut les supprimer proprement.
 //
+//   APPWRITE_API_KEY=... node scripts/seed-demo.mjs [options]   (le fichier .env n'est pas nécessaire)
+//
 //   npm run seed:demo                          insère (ignore ce qui existe déjà)
 //   npm run seed:demo -- --owner-id=<userId>   en plus : vous ajoute à l'équipe de l'agence de démo
 //                                              (rôle owner + label `agency`) pour tester l'espace agence
@@ -21,13 +23,13 @@ const CLEAN = args.includes('--clean')
 const OWNER_ID = (args.find((a) => a.startsWith('--owner-id=')) || '').replace('--owner-id=', '')
 
 const C = {
-  agencies: idFrom('VITE_APPWRITE_COLLECTION_TOUR_AGENCIES', 'tour_agencies'),
-  sites: idFrom('VITE_APPWRITE_COLLECTION_TOUR_SITES', 'tour_sites'),
-  guides: idFrom('VITE_APPWRITE_COLLECTION_TOUR_GUIDES', 'tour_guides'),
-  offers: idFrom('VITE_APPWRITE_COLLECTION_TOUR_OFFERS', 'tour_offers'),
-  availabilities: idFrom('VITE_APPWRITE_COLLECTION_TOUR_AVAILABILITIES', 'tour_availabilities'),
-  places: idFrom('VITE_APPWRITE_COLLECTION_TOUR_PLACES', 'tour_places'),
-  articles: idFrom('VITE_APPWRITE_COLLECTION_TOUR_ARTICLES', 'tour_articles'),
+  agencies: idFrom('VITE_APPWRITE_COLLECTION_TOUR_AGENCIES', '6af713dc001f1effb78f'),
+  sites: idFrom('VITE_APPWRITE_COLLECTION_TOUR_SITES', '6af71c47001fad5a4293'),
+  guides: idFrom('VITE_APPWRITE_COLLECTION_TOUR_GUIDES', '6af7293c0010df9044ee'),
+  offers: idFrom('VITE_APPWRITE_COLLECTION_TOUR_OFFERS', '6af89b8e001ab8384ace'),
+  availabilities: idFrom('VITE_APPWRITE_COLLECTION_TOUR_AVAILABILITIES', '6af89fe1000cc402870d'),
+  places: idFrom('VITE_APPWRITE_COLLECTION_TOUR_PLACES', '6af8c6020033072da776'),
+  articles: idFrom('VITE_APPWRITE_COLLECTION_TOUR_ARTICLES', '6af8d1e40033374f2409'),
 }
 const TEAM = 'demo_agence'
 const AGENCY = 'demo_agence'
