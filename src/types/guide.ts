@@ -19,6 +19,8 @@ export interface Guide extends BaseDoc {
   /** Sites couverts */
   siteIds: string[]
   yearsExperience: number | null
+  /** Prix de l'assistance a la journee (FCFA) */
+  dailyPrice: number | null
   certified: boolean
   licenseNumber: string | null
   baseCity: string | null

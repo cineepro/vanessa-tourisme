@@ -1,5 +1,5 @@
 // src/pages/agency/AgencyLayout.tsx — Vanessa Tourisme
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import {
   Building2,
@@ -7,17 +7,12 @@ import {
   Compass,
   LayoutDashboard,
   MessageSquareQuote,
-  Settings,
-  Plus,
   Tag,
   TriangleAlert,
-  UserPlus,
   Users,
   type LucideIcon,
 } from 'lucide-react'
 
-import { CreateAgencyModal } from '@/components/agency/CreateAgencyModal'
-import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageLoader } from '@/components/ui/Spinner'
 import { ROUTES } from '@/config/constants'
@@ -32,30 +27,18 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: ROUTES.agency, label: 'Tableau de bord', icon: LayoutDashboard, end: true },
   { to: `${ROUTES.agency}/reservations`, label: 'Réservations', icon: CalendarCheck },
   { to: `${ROUTES.agency}/sites`, label: 'Sites', icon: Compass },
-  { to: `${ROUTES.agency}/guides`, label: 'Guides', icon: Users },
+  { to: `${ROUTES.agency}/guides`, label: 'Agents de visite', icon: Users },
   { to: `${ROUTES.agency}/offres`, label: 'Offres et tarifs', icon: Tag },
   { to: `${ROUTES.agency}/avis`, label: 'Avis', icon: MessageSquareQuote },
-  { to: `${ROUTES.agency}/equipe`, label: 'Équipe', icon: UserPlus },
-  { to: `${ROUTES.agency}/parametres`, label: 'Paramètres', icon: Settings },
 ]
 
-const STORAGE_KEY = 'vt-agency'
-
-function readStoredAgency(): string | null {
-  try {
-    return sessionStorage.getItem(STORAGE_KEY)
-  } catch {
-    return null
-  }
-}
+const PLATFORM_ID = 'platform'
 
 /** Cadre de l'espace agence : charge l'agence gérée et la partage via useAgency(). */
 export default function AgencyLayout() {
-  useDocumentTitle('Espace agence')
+  useDocumentTitle('Console admin')
 
   const { role: userRole, memberships } = useAuth()
-  const [selectedId, setSelectedId] = useState<string | null>(readStoredAgency)
-  const [creating, setCreating] = useState(false)
 
   const memberKey = memberships.map((m) => `${m.agencyId}:${m.role}`).join(',')
   const { data: agencies, isLoading, error, reload } = useAsync(
@@ -63,7 +46,8 @@ export default function AgencyLayout() {
     [userRole, memberKey],
   )
 
-  const agency = agencies?.find((item) => item.$id === selectedId) ?? agencies?.[0]
+  // Il n'y a plus qu'une structure : la plateforme (créée par scripts/setup-platform.mjs)
+  const agency = agencies?.find((item) => item.$id === PLATFORM_ID) ?? agencies?.[0]
 
   const value = useMemo<AgencyContextValue | null>(() => {
     if (!agency || !agencies) return null
@@ -78,39 +62,10 @@ export default function AgencyLayout() {
       role,
       canManage,
       canEdit: canManage || role === 'staff',
-      selectAgency: (agencyId) => {
-        setSelectedId(agencyId)
-        try {
-          sessionStorage.setItem(STORAGE_KEY, agencyId)
-        } catch {
-          /* stockage indisponible */
-        }
-      },
+      selectAgency: () => undefined,
       refresh: reload,
     }
   }, [agency, agencies, memberships, userRole, reload])
-
-  const isSuperadmin = userRole === 'superadmin'
-  const createButton = isSuperadmin && (
-    <Button variant="secondary" leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />} onClick={() => setCreating(true)}>
-      Nouvelle agence
-    </Button>
-  )
-  const createModal = isSuperadmin && (
-    <CreateAgencyModal
-      open={creating}
-      onClose={() => setCreating(false)}
-      onCreated={(agencyId) => {
-        setSelectedId(agencyId)
-        try {
-          sessionStorage.setItem(STORAGE_KEY, agencyId)
-        } catch {
-          /* stockage indisponible */
-        }
-        reload()
-      }}
-    />
-  )
 
   if (isLoading && !agencies) return <PageLoader />
 
@@ -127,11 +82,9 @@ export default function AgencyLayout() {
       <div className="container-page py-16">
         <EmptyState
           icon={<Building2 className="h-6 w-6" aria-hidden="true" />}
-          title="Aucune agence associée à votre compte"
-          description="Demandez à ASILLIA de vous ajouter à l’équipe de votre agence, puis reconnectez-vous."
+          title="Plateforme non initialisée"
+          description="Lancez « node scripts/setup-platform.mjs --apply » une fois, puis rechargez cette page."
         />
-        <div className="mt-4 flex justify-center">{createButton}</div>
-        {createModal}
       </div>
     )
   }
@@ -143,31 +96,11 @@ export default function AgencyLayout() {
       <div className="container-page py-6 sm:py-8">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary-700">Espace agence</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary-700">Console admin</p>
             <h1 className="truncate text-2xl font-bold text-sable-900 sm:text-3xl">{value.agency.name}</h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {value.agencies.length > 1 && (
-              <label className="text-sm font-medium text-sable-700">
-                <span className="sr-only">Changer d’agence</span>
-                <select
-                  value={value.agency.$id}
-                  onChange={(event) => value.selectAgency(event.target.value)}
-                  className="h-11 rounded-full border border-sable-300 bg-white px-4 text-sm focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/20"
-                >
-                  {value.agencies.map((item) => (
-                    <option key={item.$id} value={item.$id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {createButton}
-          </div>
         </header>
-        {createModal}
 
         {inactive && (
           <div
@@ -184,7 +117,7 @@ export default function AgencyLayout() {
         )}
 
         <div className="grid gap-6 md:grid-cols-[220px_1fr]">
-          <nav aria-label="Espace agence" className="md:sticky md:top-24 md:self-start">
+          <nav aria-label="Console admin" className="md:sticky md:top-24 md:self-start">
             <ul className="flex gap-1 overflow-x-auto pb-2 scrollbar-hide md:flex-col md:overflow-visible md:pb-0">
               {NAV.map((item) => {
                 const Icon = item.icon

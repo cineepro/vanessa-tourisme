@@ -38,7 +38,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   )
 
 export function Navbar() {
-  const { user, isAuthenticated, isChecking, isAgencyStaff, logout } = useAuth()
+  const { user, isAuthenticated, isChecking, isSuperAdmin, logout } = useAuth()
   const { unreadCount } = useNotifications()
   const requireAuth = useRequireAuth()
   const navigate = useNavigate()
@@ -146,8 +146,8 @@ export function Navbar() {
                     <MenuLink to={ROUTES.profile} icon={<User className="h-4 w-4" />} label="Mon profil" />
                     <MenuLink to={ROUTES.bookings} icon={<CalendarCheck className="h-4 w-4" />} label="Mes réservations" />
                     <MenuLink to={ROUTES.favorites} icon={<Heart className="h-4 w-4" />} label="Mes favoris" />
-                    {isAgencyStaff && (
-                      <MenuLink to={ROUTES.agency} icon={<LayoutDashboard className="h-4 w-4" />} label="Espace agence" />
+                    {isSuperAdmin && (
+                      <MenuLink to={ROUTES.agency} icon={<LayoutDashboard className="h-4 w-4" />} label="Console admin" />
                     )}
                     <button
                       type="button"
@@ -211,9 +211,9 @@ export function Navbar() {
                   <Link to={ROUTES.favorites} className={buttonClasses({ variant: 'outline', fullWidth: true })}>
                     Mes favoris
                   </Link>
-                  {isAgencyStaff && (
+                  {isSuperAdmin && (
                     <Link to={ROUTES.agency} className={buttonClasses({ variant: 'outline', fullWidth: true })}>
-                      Espace agence
+                      Console admin
                     </Link>
                   )}
                   <Button variant="ghost" onClick={handleLogout} fullWidth>

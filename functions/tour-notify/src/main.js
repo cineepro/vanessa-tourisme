@@ -92,7 +92,7 @@ export function agencyMessageFor(booking) {
   const site = booking.siteName || 'une visite'
   const when = `${formatVisitDate(booking.visitDate)}${booking.startTime ? ` à ${booking.startTime}` : ''}`
   const who = `${booking.contactName} (${booking.adults + booking.children} pers.)`
-  const link = '/agence/reservations'
+  const link = '/admin/reservations'
 
   switch (booking.status) {
     case 'pending':

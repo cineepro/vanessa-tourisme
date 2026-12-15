@@ -114,7 +114,7 @@ export const COLLECTIONS = [
       str('agencyId', 36, req), str('userId', 36), str('fullName', 128, req), str('slug', 128, req), str('bio', 3000),
       str('photoId', 36), str('phone', 32), str('whatsapp', 32), email('email'),
       enm('languages', SPOKEN, { ...req, ...arr }), str('specialties', 64, arr), str('siteIds', 36, arr),
-      int('yearsExperience', { min: 0 }), bool('certified', false), str('licenseNumber', 64), str('baseCity', 100),
+      int('yearsExperience', { min: 0 }), int('dailyPrice', { min: 0 }), bool('certified', false), str('licenseNumber', 64), str('baseCity', 100),
       flt('ratingAvg', { default: 0 }), int('ratingCount', { default: 0 }),
       enm('status', ['pending', 'active', 'inactive'], { default: 'pending' }),
     ],

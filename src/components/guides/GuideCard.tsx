@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Rating } from '@/components/ui/Rating'
 import { ROUTES, SPOKEN_LANGUAGE_LABELS } from '@/config/constants'
 import { cn } from '@/lib/cn'
-import { initials } from '@/lib/format'
+import { formatPrice, initials } from '@/lib/format'
 import { guidePhotoUrl } from '@/services/storage.service'
 import type { Guide } from '@/types'
 
@@ -62,6 +62,10 @@ export function GuideCard({ guide, className }: { guide: Guide; className?: stri
           {languages.join(', ')}
           {guide.languages.length > 3 ? '…' : ''}
         </p>
+
+        {guide.dailyPrice != null && (
+          <p className="text-sm font-semibold text-sable-900">{formatPrice(guide.dailyPrice)} <span className="font-normal text-sable-500">/ jour</span></p>
+        )}
 
         {guide.yearsExperience ? (
           <p className="flex items-center gap-1 text-xs text-sable-500">

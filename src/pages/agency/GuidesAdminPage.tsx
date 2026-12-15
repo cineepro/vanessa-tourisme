@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { SPOKEN_LANGUAGE_LABELS } from '@/config/constants'
 import { useAsync } from '@/hooks/useAsync'
 import { getErrorMessage } from '@/lib/appwrite'
-import { initials } from '@/lib/format'
+import { formatPrice, initials } from '@/lib/format'
 import { deleteGuide, listAgencyGuides, listSelectableSites } from '@/services/admin.service'
 import { guidePhotoUrl } from '@/services/storage.service'
 import { toast } from '@/store/ui.store'
@@ -63,12 +63,12 @@ export default function GuidesAdminPage() {
   return (
     <div>
       <AdminHeader
-        title="Guides"
-        description="Les guides de votre agence, leurs langues et les sites qu’ils couvrent."
+        title="Agents de visite"
+        description="Les agents proposés aux visiteurs : langues, sites couverts et prix par jour."
         action={
           canEdit && (
             <Button onClick={() => openForm(null)} leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}>
-              Ajouter un guide
+              Ajouter un agent
             </Button>
           )
         }
@@ -116,7 +116,8 @@ export default function GuidesAdminPage() {
                   </div>
                   <p className="text-sm text-sable-500">
                     {guide.languages.map((code) => SPOKEN_LANGUAGE_LABELS[code]).join(', ')} · {guide.siteIds.length} site
-                    {guide.siteIds.length > 1 ? 's' : ''}
+                    {guide.siteIds.length > 1 ? 's' : ''} ·{' '}
+                    {guide.dailyPrice != null ? `${formatPrice(guide.dailyPrice)} / jour` : 'prix non défini'}
                   </p>
                 </div>
 

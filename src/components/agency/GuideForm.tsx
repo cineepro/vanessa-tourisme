@@ -33,6 +33,7 @@ interface GuideDraft {
   specialties: string[]
   siteIds: string[]
   yearsExperience: string
+  dailyPrice: string
   certified: boolean
   licenseNumber: string
   baseCity: string
@@ -51,6 +52,7 @@ function toDraft(guide?: Guide | null): GuideDraft {
     specialties: guide?.specialties ?? [],
     siteIds: guide?.siteIds ?? [],
     yearsExperience: numberToString(guide?.yearsExperience),
+    dailyPrice: numberToString(guide?.dailyPrice),
     certified: guide?.certified ?? false,
     licenseNumber: guide?.licenseNumber ?? '',
     baseCity: guide?.baseCity ?? '',
@@ -92,6 +94,9 @@ export function GuideForm({ agency, initial, sites, onSaved, onCancel }: GuideFo
       found.yearsExperience = 'Entrez un nombre d’années.'
     }
 
+    const daily = parseNumber(draft.dailyPrice)
+    if (draft.dailyPrice.trim() && (daily === null || daily < 0)) found.dailyPrice = 'Entrez un prix par jour.'
+
     setErrors(found)
     if (Object.keys(found).length > 0) {
       setFormError('Certains champs sont à corriger (en rouge ci-dessous).')
@@ -109,6 +114,7 @@ export function GuideForm({ agency, initial, sites, onSaved, onCancel }: GuideFo
       specialties: draft.specialties,
       siteIds: draft.siteIds,
       yearsExperience: years === null ? null : Math.round(years),
+      dailyPrice: daily === null ? null : Math.round(daily),
       certified: draft.certified,
       licenseNumber: emptyToNull(draft.licenseNumber),
       baseCity: emptyToNull(draft.baseCity),
@@ -137,6 +143,18 @@ export function GuideForm({ agency, initial, sites, onSaved, onCancel }: GuideFo
           <Input label="Ville de base" value={draft.baseCity} onChange={(e) => set({ baseCity: e.target.value })} maxLength={100} />
           <NumberField label="Années d’expérience" value={draft.yearsExperience} onChange={(yearsExperience) => set({ yearsExperience })} min={0} error={errors.yearsExperience} />
         </div>
+      </FormSection>
+
+      <FormSection title="Tarif">
+        <NumberField
+          label="Prix de l’assistance par jour (FCFA)"
+          value={draft.dailyPrice}
+          onChange={(dailyPrice) => set({ dailyPrice })}
+          min={0}
+          step={500}
+          error={errors.dailyPrice}
+          hint="Le client choisit le nombre de jours. Laissez vide si l’agent n’est pas réservable."
+        />
       </FormSection>
 
       <FormSection title="Contact">
@@ -194,7 +212,7 @@ export function GuideForm({ agency, initial, sites, onSaved, onCancel }: GuideFo
           Annuler
         </Button>
         <Button type="submit" isLoading={saving}>
-          {initial ? 'Enregistrer' : 'Ajouter le guide'}
+          {initial ? 'Enregistrer' : 'Ajouter l’agent'}
         </Button>
       </div>
     </form>

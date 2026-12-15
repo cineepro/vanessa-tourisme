@@ -53,8 +53,6 @@ const AgencyGuidesPage = lazy(() => import('@/pages/agency/GuidesAdminPage'))
 const AgencyOffersPage = lazy(() => import('@/pages/agency/OffersAdminPage'))
 const AgencyBookingsPage = lazy(() => import('@/pages/agency/BookingsAdminPage'))
 const AgencyReviewsPage = lazy(() => import('@/pages/agency/ReviewsAdminPage'))
-const AgencySettingsPage = lazy(() => import('@/pages/agency/SettingsPage'))
-const AgencyTeamPage = lazy(() => import('@/pages/agency/TeamPage'))
 
 /* ------------------------------------------------------------
    Utilitaires
@@ -128,22 +126,21 @@ export const AppRouter = () => {
             </Route>
           </Route>
 
-          {/* Espace agence / super-admin */}
+          {/* Console superadmin */}
           <Route element={<PageShell hideFooter hideTabBar />}>
-            <Route element={<RoleRoute />}>
-              <Route path="/agence" element={<AgencyLayout />}>
+            <Route element={<RoleRoute allow={['superadmin']} />}>
+              <Route path="/admin" element={<AgencyLayout />}>
                 <Route index element={<AgencyDashboardPage />} />
                 <Route path="sites" element={<AgencySitesPage />} />
                 <Route path="guides" element={<AgencyGuidesPage />} />
                 <Route path="offres" element={<AgencyOffersPage />} />
                 <Route path="reservations" element={<AgencyBookingsPage />} />
                 <Route path="avis" element={<AgencyReviewsPage />} />
-                <Route path="equipe" element={<AgencyTeamPage />} />
-                <Route path="parametres" element={<AgencySettingsPage />} />
               </Route>
             </Route>
           </Route>
 
+          <Route path="/agence/*" element={<Navigate to="/admin" replace />} />
           <Route path="/accueil" element={<Navigate to="/" replace />} />
           <Route element={<PageShell />}>
             <Route path="*" element={<NotFoundPage />} />

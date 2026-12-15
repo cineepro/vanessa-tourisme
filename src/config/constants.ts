@@ -398,7 +398,7 @@ export const ROUTES = {
   notifications: '/notifications',
 
   // Espace agence
-  agency: '/agence',
+  agency: '/admin',
 } as const
 
 /* ------------------------------------------------------------
