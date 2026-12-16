@@ -15,6 +15,7 @@ export const COLLECTIONS = {
   offers: env.collections.offers,
   availabilities: env.collections.availabilities,
   bookings: env.collections.bookings,
+  guideBookings: env.collections.guideBookings,
   payments: env.collections.payments,
   reviews: env.collections.reviews,
   favorites: env.collections.favorites,

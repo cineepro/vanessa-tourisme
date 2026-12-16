@@ -39,6 +39,7 @@ export const env = {
     offers: pick(raw.VITE_APPWRITE_COLLECTION_TOUR_OFFERS, 'tour_offers'),
     availabilities: pick(raw.VITE_APPWRITE_COLLECTION_TOUR_AVAILABILITIES, 'tour_availabilities'),
     bookings: pick(raw.VITE_APPWRITE_COLLECTION_TOUR_BOOKINGS, 'tour_bookings'),
+    guideBookings: pick(raw.VITE_APPWRITE_COLLECTION_TOUR_GUIDE_BOOKINGS, 'tour_guide_bookings'),
     payments: pick(raw.VITE_APPWRITE_COLLECTION_TOUR_PAYMENTS, 'tour_payments'),
     reviews: pick(raw.VITE_APPWRITE_COLLECTION_TOUR_REVIEWS, 'tour_reviews'),
     favorites: pick(raw.VITE_APPWRITE_COLLECTION_TOUR_FAVORITES, 'tour_favorites'),

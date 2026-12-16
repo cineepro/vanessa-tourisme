@@ -7,7 +7,6 @@ import {
   Compass,
   LayoutDashboard,
   MessageSquareQuote,
-  Tag,
   TriangleAlert,
   Users,
   type LucideIcon,
@@ -25,10 +24,9 @@ import { AgencyContext, type AgencyContextValue } from './AgencyContext'
 
 const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: ROUTES.agency, label: 'Tableau de bord', icon: LayoutDashboard, end: true },
-  { to: `${ROUTES.agency}/reservations`, label: 'Réservations', icon: CalendarCheck },
+  { to: `${ROUTES.agency}/agents-reservations`, label: 'Agents réservés', icon: CalendarCheck },
   { to: `${ROUTES.agency}/sites`, label: 'Sites', icon: Compass },
   { to: `${ROUTES.agency}/guides`, label: 'Agents de visite', icon: Users },
-  { to: `${ROUTES.agency}/offres`, label: 'Offres et tarifs', icon: Tag },
   { to: `${ROUTES.agency}/avis`, label: 'Avis', icon: MessageSquareQuote },
 ]
 

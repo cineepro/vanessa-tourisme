@@ -396,8 +396,10 @@ export const ROUTES = {
   favorites: '/favoris',
   profile: '/profil',
   notifications: '/notifications',
+  bookGuide: (guideId: string) => `/reserver-agent/${guideId}`,
+  myGuides: '/mes-agents',
 
-  // Espace agence
+  // Console superadmin
   agency: '/admin',
 } as const
 
@@ -412,3 +414,17 @@ export const EMERGENCY_NUMBERS = [
   { label: 'Sapeurs-pompiers', number: '118' },
   { label: 'Police', number: '117' },
 ] as const
+
+/* ------------------------------------------------------------
+   Reservations d'agents de visite
+------------------------------------------------------------ */
+export const GUIDE_BOOKING_STATUS_META: Record<
+  import('@/types').GuideBookingStatus,
+  { label: string; className: string }
+> = {
+  pending_payment: { label: 'Paiement en attente', className: 'bg-accent-100 text-accent-800' },
+  paid: { label: 'Confirmée', className: 'bg-primary-100 text-primary-800' },
+  completed: { label: 'Terminée', className: 'bg-sable-100 text-sable-700' },
+  cancelled_by_user: { label: 'Annulée', className: 'bg-sable-200 text-sable-700' },
+  cancelled_by_admin: { label: 'Annulée par la plateforme', className: 'bg-sable-200 text-sable-700' },
+}

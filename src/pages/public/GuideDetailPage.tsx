@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 
 import { GuideProfile } from '@/components/guides/GuideProfile'
-import { PriceTable } from '@/components/guides/PriceTable'
 import { ReviewList } from '@/components/reviews/ReviewList'
 import { SiteGrid } from '@/components/sites/SiteGrid'
 import { buttonClasses } from '@/components/ui/Button'
@@ -13,26 +12,12 @@ import { ROUTES } from '@/config/constants'
 import { useAsync } from '@/hooks/useAsync'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useGuide } from '@/hooks/useGuides'
-import { listOffers } from '@/services/offers.service'
 import { getSitesByIds } from '@/services/sites.service'
-import type { OfferDetail } from '@/types'
 
 export default function GuideDetailPage() {
   const { slug } = useParams<{ slug: string }>()
   const { data: guide, isLoading, error } = useGuide(slug)
   useDocumentTitle(guide?.fullName)
-
-  // Prestations du guide, chacune avec son site
-  const { data: offers } = useAsync<OfferDetail[]>(
-    async () => {
-      const { documents } = await listOffers({ guideId: guide!.$id })
-      const sites = await getSitesByIds(documents.map((offer) => offer.siteId))
-      const bySiteId = new Map(sites.map((site) => [site.$id, site]))
-      return documents.map((offer) => ({ ...offer, guide, site: bySiteId.get(offer.siteId) }))
-    },
-    [guide?.$id],
-    { enabled: Boolean(guide) },
-  )
 
   const { data: sites } = useAsync(() => getSitesByIds(guide!.siteIds), [guide?.siteIds.join(',')], {
     enabled: Boolean(guide) && (guide?.siteIds.length ?? 0) > 0,
@@ -75,13 +60,6 @@ export default function GuideDetailPage() {
         </nav>
         <GuideProfile guide={guide} />
       </div>
-
-      <section aria-labelledby="offers-title" className="space-y-4">
-        <h2 id="offers-title" className="text-2xl font-bold text-sable-900">
-          Prestations et tarifs
-        </h2>
-        <PriceTable offers={offers ?? []} showGuide={false} showSite />
-      </section>
 
       {sites && sites.length > 0 && (
         <section aria-labelledby="sites-title" className="space-y-4">

@@ -38,6 +38,9 @@ const OAuthCallbackPage = lazy(() => import('@/pages/auth/OAuthCallbackPage'))
 
 // Espace voyageur
 const VanessaChatPage = lazy(() => import('@/pages/account/VanessaChatPage'))
+const BookGuidePage = lazy(() => import('@/pages/account/BookGuidePage'))
+const MyGuideBookingsPage = lazy(() => import('@/pages/account/MyGuideBookingsPage'))
+const GuideBookingsAdminPage = lazy(() => import('@/pages/agency/GuideBookingsAdminPage'))
 const BookPage = lazy(() => import('@/pages/account/BookPage'))
 const MyBookingsPage = lazy(() => import('@/pages/account/MyBookingsPage'))
 const BookingDetailPage = lazy(() => import('@/pages/account/BookingDetailPage'))
@@ -116,6 +119,8 @@ export const AppRouter = () => {
               <Route path="/favoris" element={<FavoritesPage />} />
               <Route path="/profil" element={<ProfilePage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/reserver-agent/:guideId" element={<BookGuidePage />} />
+              <Route path="/mes-agents" element={<MyGuideBookingsPage />} />
             </Route>
           </Route>
 
@@ -135,6 +140,7 @@ export const AppRouter = () => {
                 <Route path="guides" element={<AgencyGuidesPage />} />
                 <Route path="offres" element={<AgencyOffersPage />} />
                 <Route path="reservations" element={<AgencyBookingsPage />} />
+                <Route path="agents-reservations" element={<GuideBookingsAdminPage />} />
                 <Route path="avis" element={<AgencyReviewsPage />} />
               </Route>
             </Route>

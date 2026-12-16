@@ -25,6 +25,8 @@ import {
   isConflict,
 } from './utils.js'
 
+import { isGuideBooking, notifyGuideBooking } from './guide.js'
+
 const OWNER_ROLES = ['owner', 'admin', 'staff']
 
 /** Notification à destination du touriste, selon le statut courant de la réservation. */
@@ -161,6 +163,13 @@ export default async ({ req, res, log, error }) => {
     }
 
     const api = createApi(req)
+
+    if (isGuideBooking(booking)) {
+      const done = await notifyGuideBooking(api, booking, error)
+      log(`Agent ${booking.reference} (${booking.status}) : client=${done.user}, admin=${done.admin}`)
+      return res.json({ ok: true, data: done })
+    }
+
     const results = { user: false, agency: 0 }
 
     /* ---------- Touriste ---------- */

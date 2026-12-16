@@ -1,11 +1,12 @@
 // src/components/guides/GuideProfile.tsx — Vanessa Tourisme
+import { Link } from 'react-router-dom'
 import { BadgeCheck, Briefcase, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 
 import { Badge } from '@/components/ui/Badge'
 import { buttonClasses } from '@/components/ui/Button'
 import { Rating } from '@/components/ui/Rating'
-import { SPOKEN_LANGUAGE_LABELS } from '@/config/constants'
-import { initials, telUrl, whatsappUrl } from '@/lib/format'
+import { ROUTES, SPOKEN_LANGUAGE_LABELS } from '@/config/constants'
+import { formatPrice, initials, telUrl, whatsappUrl } from '@/lib/format'
 import { guidePhotoUrl } from '@/services/storage.service'
 import type { Guide } from '@/types'
 
@@ -55,6 +56,18 @@ export function GuideProfile({ guide }: { guide: Guide }) {
               </span>
             ) : null}
           </div>
+
+          {guide.status === 'active' && guide.dailyPrice != null && guide.dailyPrice > 0 && (
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-primary-50 px-4 py-3">
+              <p className="text-sm text-sable-700">
+                Assistance à la journée :{' '}
+                <span className="font-display text-xl font-extrabold text-sable-900">{formatPrice(guide.dailyPrice)}</span> / jour
+              </p>
+              <Link to={ROUTES.bookGuide(guide.$id)} className={buttonClasses({ size: 'md' })}>
+                Réserver cet agent
+              </Link>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2 pt-1">
             {guide.whatsapp && (

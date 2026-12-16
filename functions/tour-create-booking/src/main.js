@@ -37,6 +37,7 @@ import {
   weekdayOf,
   fail,
 } from './utils.js'
+import { handleGuideAction } from './guide.js'
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 const MAX_DAYS_AHEAD = 365
@@ -121,7 +122,14 @@ export default async ({ req, res, log, error }) => {
     assertConfig()
     const api = createApi(req)
     const user = await requireUser(api, req)
-    const input = parseInput(readBody(req))
+    const body = readBody(req)
+
+    // Réservation d'un agent de visite à la journée (nouveau modèle)
+    if (typeof body.action === 'string' && body.action.startsWith('guide_')) {
+      return await handleGuideAction({ api, user, body, res, error })
+    }
+
+    const input = parseInput(body)
 
     // Compte banni sur Vanessa (collection `users` partagée) : réservation refusée
     if (COL.users) {

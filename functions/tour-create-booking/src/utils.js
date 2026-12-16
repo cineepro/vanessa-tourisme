@@ -56,6 +56,7 @@ export const COL = {
   offers: env.COLLECTION_TOUR_OFFERS || 'tour_offers',
   availabilities: env.COLLECTION_TOUR_AVAILABILITIES || 'tour_availabilities',
   bookings: env.COLLECTION_TOUR_BOOKINGS || 'tour_bookings',
+  guideBookings: env.COLLECTION_TOUR_GUIDE_BOOKINGS || 'tour_guide_bookings',
   payments: env.COLLECTION_TOUR_PAYMENTS || 'tour_payments',
   reviews: env.COLLECTION_TOUR_REVIEWS || 'tour_reviews',
   conversations: env.COLLECTION_TOUR_CONVERSATIONS || 'tour_conversations',
