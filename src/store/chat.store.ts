@@ -2,9 +2,11 @@ import { create } from 'zustand'
 
 import { COLLECTIONS } from '@/config/appwrite-ids'
 import { CHAT_MAX_LENGTH } from '@/config/constants'
-import { getErrorMessage } from '@/lib/appwrite'
+import { AppError, getErrorMessage } from '@/lib/appwrite'
 import * as chatService from '@/services/chat.service'
+import * as creditsService from '@/services/credits.service'
 import type {
+  WalletView,
   ChatMode,
   Conversation,
   Language,
@@ -28,7 +30,7 @@ interface ChatState {
   messagesByConversation: Record<string, Message[]>
   mode: ChatMode
   siteContextId: string | null
-  remainingToday: number | null
+  wallet: WalletView | null
 
   isLoadingConversations: boolean
   isLoadingMessages: boolean
@@ -94,7 +96,7 @@ const initialState = {
   messagesByConversation: {} as Record<string, Message[]>,
   mode: 'general' as ChatMode,
   siteContextId: null as string | null,
-  remainingToday: null as number | null,
+  wallet: null as WalletView | null,
   isLoadingConversations: false,
   isLoadingMessages: false,
   isSending: false,
@@ -112,6 +114,8 @@ export const useChatStore = create<ChatState>()((set, get) => ({
     try {
       const conversations = await chatService.listConversations(userId)
       set({ conversations: sortConversations(conversations), isLoadingConversations: false })
+      // Crédits : non bloquant
+      creditsService.getWallet().then((r) => set({ wallet: r.wallet })).catch(() => undefined)
     } catch (error) {
       set({ isLoadingConversations: false, error: getErrorMessage(error) })
     }
@@ -209,14 +213,16 @@ export const useChatStore = create<ChatState>()((set, get) => ({
           messagesByConversation,
           activeConversationId: realKey,
           conversations: upsertConversation(s.conversations, result.conversation),
-          remainingToday: result.remainingToday ?? s.remainingToday,
+          wallet: result.wallet ?? s.wallet,
           isSending: false,
         }
       })
       return true
     } catch (error) {
+      const noCredits = error instanceof AppError && error.code === 'NO_CREDITS'
       set((s) => ({
         isSending: false,
+        wallet: noCredits ? { percent: 0, empty: true, low: false, subscription: s.wallet?.subscription ?? null } : s.wallet,
         error: getErrorMessage(error),
         messagesByConversation: {
           ...s.messagesByConversation,

@@ -1,9 +1,10 @@
 // src/components/chat/ChatWindow.tsx — Vanessa Tourisme
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { CircleX, Plus, Send, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { Skeleton } from '@/components/ui/Skeleton'
-import { CHAT_MAX_LENGTH, CHAT_MODE_LABELS, toOptions } from '@/config/constants'
+import { CHAT_MAX_LENGTH, CHAT_MODE_LABELS, ROUTES, toOptions } from '@/config/constants'
 import { useChat } from '@/hooks/useChat'
 import { cn } from '@/lib/cn'
 import type { ChatMode } from '@/types'
@@ -188,6 +189,15 @@ export function ChatWindow({ className, initialMode, initialPrompt }: ChatWindow
             </div>
           )}
 
+          {chat.wallet?.empty && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <span>Vos crédits Vanessa sont épuisés. Rechargez pour continuer la discussion.</span>
+              <Link to={ROUTES.credits} className="rounded-full bg-primary-600 px-4 py-1.5 font-semibold text-white hover:bg-primary-700">
+                Recharger
+              </Link>
+            </div>
+          )}
+
           {chat.mode === 'companion' && !chat.canShareLocation && <LocationConsent />}
 
           <form onSubmit={handleSubmit} className="flex items-end gap-2">
@@ -207,7 +217,7 @@ export function ChatWindow({ className, initialMode, initialPrompt }: ChatWindow
             />
             <button
               type="submit"
-              disabled={!input.trim() || isSending}
+              disabled={!input.trim() || isSending || chat.wallet?.empty === true}
               aria-label="Envoyer"
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-600 text-white transition-colors hover:bg-primary-700 disabled:opacity-40"
             >
@@ -215,12 +225,22 @@ export function ChatWindow({ className, initialMode, initialPrompt }: ChatWindow
             </button>
           </form>
 
-          <div className="flex justify-between px-2 text-xs text-sable-400">
-            <span>
-              {chat.remainingToday !== null
-                ? `${chat.remainingToday} message${chat.remainingToday > 1 ? 's' : ''} restant${chat.remainingToday > 1 ? 's' : ''} aujourd’hui`
-                : 'Entrée pour envoyer, Maj + Entrée pour un retour à la ligne'}
-            </span>
+          <div className="flex items-center justify-between gap-3 px-2 text-xs text-sable-400">
+            {chat.wallet ? (
+              <Link to={ROUTES.credits} className="flex min-w-0 items-center gap-2 hover:text-sable-700">
+                <span className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-sable-200" aria-hidden="true">
+                  <span
+                    className={`block h-full rounded-full ${chat.wallet.empty ? 'bg-danger-600' : chat.wallet.low ? 'bg-amber-500' : 'bg-primary-600'}`}
+                    style={{ width: `${chat.wallet.percent}%` }}
+                  />
+                </span>
+                <span className="truncate">
+                  {chat.wallet.empty ? 'Crédits épuisés — recharger' : `Crédits Vanessa : ${chat.wallet.percent} %${chat.wallet.low ? ' — pensez à recharger' : ''}`}
+                </span>
+              </Link>
+            ) : (
+              <span>Entrée pour envoyer, Maj + Entrée pour un retour à la ligne</span>
+            )}
             {nearLimit && (
               <span className={input.length >= CHAT_MAX_LENGTH ? 'text-danger-600' : ''}>
                 {input.length} / {CHAT_MAX_LENGTH}

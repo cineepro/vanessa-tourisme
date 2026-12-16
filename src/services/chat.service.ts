@@ -22,16 +22,6 @@ export function sendMessage(input: SendMessageInput): Promise<SendMessageResult>
   return executeFunction<SendMessageResult>(FUNCTIONS.chat, input)
 }
 
-export interface ChatQuota {
-  limit: number
-  used: number
-  remaining: number
-}
-
-/** Route `/quota` de la Function tour-chat. */
-export function getChatQuota(): Promise<ChatQuota> {
-  return executeFunction<ChatQuota>(FUNCTIONS.chat, {}, { path: '/quota' })
-}
 
 /** Route `/feedback` de la Function tour-chat (le client ne modifie jamais un message). */
 export function sendFeedback(messageId: string, feedback: MessageFeedback): Promise<void> {

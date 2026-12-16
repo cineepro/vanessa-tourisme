@@ -64,6 +64,9 @@ export const COL = {
   articles: env.COLLECTION_TOUR_ARTICLES || 'tour_articles',
   notifications: env.COLLECTION_TOUR_NOTIFICATIONS || 'tour_notifications',
   chatUsage: env.COLLECTION_TOUR_CHAT_USAGE || 'tour_chat_usage',
+  wallets: env.COLLECTION_TOUR_WALLETS || 'tour_wallets',
+  settings: env.COLLECTION_TOUR_SETTINGS || 'tour_settings',
+  creditLog: env.COLLECTION_TOUR_CREDIT_LOG || 'tour_credit_log',
 }
 
 export function assertConfig() {
@@ -176,6 +179,8 @@ export function createApi(req) {
       call('PATCH', `${docs(col, id)}/${attribute}/increment`, {
         body: max === undefined ? { value } : { value, max },
       }),
+
+    listUsers: (queries = []) => call('GET', '/users', { query: queries.map((q) => ['queries[]', q]) }),
 
     getUser: (id) => call('GET', `/users/${encodeURIComponent(id)}`),
 

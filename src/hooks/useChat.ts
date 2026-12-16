@@ -25,7 +25,7 @@ export function useChat() {
       activeConversationId: s.activeConversationId,
       mode: s.mode,
       siteContextId: s.siteContextId,
-      remainingToday: s.remainingToday,
+      wallet: s.wallet,
       isLoadingConversations: s.isLoadingConversations,
       isLoadingMessages: s.isLoadingMessages,
       isSending: s.isSending,

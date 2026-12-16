@@ -311,6 +311,39 @@ export const COLLECTIONS = [
     attributes: [str('userId', 36, req), str('dayKey', 10, req), int('count', { min: 0, default: 0 }), int('tokens', { min: 0, default: 0 })],
     indexes: [unique('idx_user_day', ['userId', 'dayKey'])],
   },
+  {
+    id: idFrom('VITE_APPWRITE_COLLECTION_TOUR_WALLETS', 'tour_wallets'),
+    name: 'Tourisme : crédits Vanessa',
+    documentSecurity: false,
+    permissions: [],
+    attributes: [
+      str('userId', 36, req),
+      int('freeTokens', { min: 0, default: 0 }), int('paidTokens', { min: 0, default: 0 }), int('subTokens', { min: 0, default: 0 }),
+      str('subPlanId', 40), dt('subEndsAt'),
+      int('baseline', { min: 0, default: 0 }),
+      int('tokensInTotal', { min: 0, default: 0 }), int('tokensOutTotal', { min: 0, default: 0 }), int('messageCount', { min: 0, default: 0 }),
+    ],
+    indexes: [unique('idx_user', ['userId'])],
+  },
+  {
+    id: idFrom('VITE_APPWRITE_COLLECTION_TOUR_SETTINGS', 'tour_settings'),
+    name: 'Tourisme : réglages (tarifs des crédits)',
+    documentSecurity: false,
+    permissions: [],
+    attributes: [str('value', 16000, req)],
+    indexes: [],
+  },
+  {
+    id: idFrom('VITE_APPWRITE_COLLECTION_TOUR_CREDIT_LOG', 'tour_credit_log'),
+    name: 'Tourisme : journal des crédits',
+    documentSecurity: false,
+    permissions: [],
+    attributes: [
+      str('userId', 36, req), enm('kind', ['free', 'pack', 'subscription', 'grant']), int('tokens', { default: 0 }),
+      str('planId', 40), int('amount', { min: 0, default: 0 }), str('note', 200), str('by', 36),
+    ],
+    indexes: [idx('idx_user', ['userId'])],
+  },
 ]
 
 /* ------------------------------------------------------------

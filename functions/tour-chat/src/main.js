@@ -2,8 +2,9 @@
 //
 // Discussion avec Vanessa. Trois routes (le site appelle la même function avec un chemin différent) :
 //   POST /          { conversationId?, message, mode?, siteContextId?, bookingContextId?, location?, language? }
-//                   -> { conversation, userMessage, assistantMessage, remainingToday }
-//   POST /quota     {}                                  -> { limit, used, remaining }
+//                   -> { conversation, userMessage, assistantMessage, wallet }
+//   POST /wallet    {}                                  -> { wallet:{percent,empty,low,subscription}, plans }
+//   POST /admin/settings | /admin/settings/save | /admin/stats | /admin/grant   (superadmin)
 //   POST /feedback  { messageId, feedback: "up"|"down"|"none" }
 //
 // Le navigateur n'a jamais la clé de vanessa-api : tout passe ici. Cette function :
@@ -25,6 +26,7 @@ import {
   isConflict,
   isId,
   isNotFound,
+  listAll,
   ok,
   readBody,
   requireUser,
@@ -32,6 +34,19 @@ import {
   todayKey,
 } from './utils.js'
 import { askVanessa } from './vanessa.js'
+import {
+  assertCanChat,
+  balanceOf,
+  chargedTokens,
+  creditTokens,
+  debit,
+  getWallet,
+  loadSettings,
+  normalizeSettings,
+  publicPlans,
+  saveSettings,
+  walletView,
+} from './credits.js'
 import {
   buildSystemPrompt,
   loadArticles,
@@ -46,7 +61,8 @@ const MODES = ['general', 'advisor', 'culture', 'companion']
 const MAX_MESSAGE = 1000
 const HISTORY_LIMIT = 12
 
-const dailyLimit = () => Math.max(1, Number(process.env.CHAT_DAILY_LIMIT) || 50)
+// Simple garde-fou contre les abus (les vrais limites sont les crédits)
+const dailyLimit = () => Math.max(1, Number(process.env.CHAT_DAILY_LIMIT) || 300)
 const bad = (message) => new HttpError(400, 'INVALID_INPUT', message)
 
 /* ============================================================
@@ -113,10 +129,75 @@ async function saveUsage(api, usage, userId, dayKey, addTokens) {
 /* ============================================================
    Routes
 ============================================================ */
-async function quotaRoute({ api, user }) {
-  const limit = dailyLimit()
-  const usage = await getUsage(api, user.$id, todayKey())
-  return { limit, used: usage.count, remaining: Math.max(0, limit - usage.count) }
+async function walletRoute({ api, user }) {
+  const settings = await loadSettings(api)
+  const wallet = await getWallet(api, user.$id, settings)
+  return { wallet: walletView(wallet, settings), plans: publicPlans(settings) }
+}
+
+const isSuperadmin = (user) => Array.isArray(user.labels) && user.labels.includes('superadmin')
+const requireSuperadmin = (user) => {
+  if (!isSuperadmin(user)) throw new HttpError(403, 'FORBIDDEN', 'Réservé au superadmin.')
+}
+
+async function adminSettingsRoute({ api, user }) {
+  requireSuperadmin(user)
+  return { settings: await loadSettings(api) }
+}
+
+async function adminSaveSettingsRoute({ api, user, body }) {
+  requireSuperadmin(user)
+  if (!body.settings || typeof body.settings !== 'object') throw bad('Réglages invalides.')
+  const settings = normalizeSettings(body.settings)
+  await saveSettings(api, settings)
+  return { settings }
+}
+
+/** Consommation réelle : somme des portefeuilles (aucun index requis). */
+async function adminStatsRoute({ api, user }) {
+  requireSuperadmin(user)
+  const settings = await loadSettings(api)
+  const wallets = await listAll(api, COL.wallets, [], 2000)
+  const sum = (key) => wallets.reduce((n, w) => n + (w[key] || 0), 0)
+  const messages = sum('messageCount')
+  const tokensIn = sum('tokensInTotal')
+  const tokensOut = sum('tokensOutTotal')
+  const apiCost = (tokensIn / 1000) * settings.apiCostPer1kIn + (tokensOut / 1000) * settings.apiCostPer1kOut
+  return {
+    users: wallets.length,
+    messages,
+    tokensIn,
+    tokensOut,
+    avgTokensPerMessage: messages ? Math.round((tokensIn + tokensOut) / messages) : 0,
+    apiCost: Math.round(apiCost),
+    costPerMessage: messages ? Math.round((apiCost / messages) * 100) / 100 : 0,
+    outstandingTokens: wallets.reduce((n, w) => n + balanceOf(w), 0),
+    emptyWallets: wallets.filter((w) => balanceOf(w) < settings.minTokensPerMessage).length,
+  }
+}
+
+/** Don de crédits par le superadmin (offert, geste commercial, test). */
+async function adminGrantRoute({ api, user, body }) {
+  requireSuperadmin(user)
+  const tokens = Math.round(Number(body.tokens))
+  if (!Number.isFinite(tokens) || tokens < 1 || tokens > 5_000_000) throw bad('Nombre de jetons invalide (1 à 5 000 000).')
+
+  let target = null
+  if (typeof body.email === 'string' && body.email.includes('@')) {
+    const found = await api.listUsers([Q.equal('email', body.email.trim().toLowerCase()), Q.limit(1)])
+    target = found.users?.[0] || null
+  } else if (isId(body.userId)) {
+    try {
+      target = await api.getUser(body.userId)
+    } catch (e) {
+      if (!isNotFound(e)) throw e
+    }
+  }
+  if (!target) throw new HttpError(404, 'NOT_FOUND', 'Aucun compte avec cette adresse.')
+
+  const settings = await loadSettings(api)
+  await creditTokens(api, target.$id, settings, { tokens, kind: 'grant', note: cleanText(body.note || 'Don du superadmin', 200), by: user.$id })
+  return { userId: target.$id, email: target.email }
 }
 
 async function feedbackRoute({ api, user, body }) {
@@ -157,9 +238,14 @@ async function sendRoute({ api, user, body, error }) {
     throw new HttpError(
       429,
       'QUOTA_EXCEEDED',
-      `Vous avez atteint la limite de ${limit} messages pour aujourd’hui. Vanessa vous retrouve demain !`,
+      'Vous avez envoyé beaucoup de messages aujourd’hui. Vanessa vous retrouve demain !',
     )
   }
+
+  /* 1b. Crédits Vanessa */
+  const settings = await loadSettings(api)
+  const wallet = await getWallet(api, user.$id, settings)
+  assertCanChat(wallet, settings)
 
   /* 2. Discussion existante */
   let conversation = null
@@ -297,18 +383,25 @@ async function sendRoute({ api, user, body, error }) {
     { permissions: readOnly },
   )
 
-  /* 6. Quota consommé */
+  /* 6. Crédits consommés + compteur journalier */
+  const charged = chargedTokens(answer, { system, history, message: input.message })
+  let walletAfter = wallet
   try {
-    await saveUsage(api, usage, user.$id, dayKey, (answer.tokensIn || 0) + (answer.tokensOut || 0))
+    walletAfter = await debit(api, wallet, charged)
   } catch (e) {
-    error(`[tour-chat] quota non enregistré : ${e?.message || e}`)
+    error(`[tour-chat] crédits non débités : ${e?.message || e}`)
+  }
+  try {
+    await saveUsage(api, usage, user.$id, dayKey, charged.tokensIn + charged.tokensOut)
+  } catch (e) {
+    error(`[tour-chat] compteur non enregistré : ${e?.message || e}`)
   }
 
   return {
     conversation,
     userMessage,
     assistantMessage,
-    remainingToday: Math.max(0, limit - usage.count - 1),
+    wallet: walletView(walletAfter, settings),
   }
 }
 
@@ -323,7 +416,11 @@ export default async ({ req, res, error }) => {
     const body = readBody(req)
     const path = (req.path || '/').replace(/\/+$/, '') || '/'
 
-    if (path === '/quota') return ok(res, await quotaRoute({ api, user }))
+    if (path === '/wallet' || path === '/quota') return ok(res, await walletRoute({ api, user }))
+    if (path === '/admin/settings') return ok(res, await adminSettingsRoute({ api, user }))
+    if (path === '/admin/settings/save') return ok(res, await adminSaveSettingsRoute({ api, user, body }))
+    if (path === '/admin/stats') return ok(res, await adminStatsRoute({ api, user }))
+    if (path === '/admin/grant') return ok(res, await adminGrantRoute({ api, user, body }))
     if (path === '/feedback') return ok(res, await feedbackRoute({ api, user, body }))
     if (path === '/') return ok(res, await sendRoute({ api, user, body, error }), 201)
 

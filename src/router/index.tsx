@@ -41,6 +41,8 @@ const VanessaChatPage = lazy(() => import('@/pages/account/VanessaChatPage'))
 const BookGuidePage = lazy(() => import('@/pages/account/BookGuidePage'))
 const MyGuideBookingsPage = lazy(() => import('@/pages/account/MyGuideBookingsPage'))
 const GuideBookingsAdminPage = lazy(() => import('@/pages/agency/GuideBookingsAdminPage'))
+const CreditsAdminPage = lazy(() => import('@/pages/agency/CreditsAdminPage'))
+const CreditsPage = lazy(() => import('@/pages/account/CreditsPage'))
 const BookPage = lazy(() => import('@/pages/account/BookPage'))
 const MyBookingsPage = lazy(() => import('@/pages/account/MyBookingsPage'))
 const BookingDetailPage = lazy(() => import('@/pages/account/BookingDetailPage'))
@@ -121,6 +123,7 @@ export const AppRouter = () => {
               <Route path="/notifications" element={<NotificationsPage />} />
               <Route path="/reserver-agent/:guideId" element={<BookGuidePage />} />
               <Route path="/mes-agents" element={<MyGuideBookingsPage />} />
+              <Route path="/credits" element={<CreditsPage />} />
             </Route>
           </Route>
 
@@ -141,6 +144,7 @@ export const AppRouter = () => {
                 <Route path="offres" element={<AgencyOffersPage />} />
                 <Route path="reservations" element={<AgencyBookingsPage />} />
                 <Route path="agents-reservations" element={<GuideBookingsAdminPage />} />
+                <Route path="credits" element={<CreditsAdminPage />} />
                 <Route path="avis" element={<AgencyReviewsPage />} />
               </Route>
             </Route>

@@ -1,4 +1,4 @@
-import type { BaseDoc, Language, LatLng } from './index'
+import type { BaseDoc, Language, LatLng, WalletView } from './index'
 
 export type ChatMode = 'general' | 'advisor' | 'culture' | 'companion'
 export type ChatRole = 'user' | 'assistant' | 'system'
@@ -54,6 +54,6 @@ export interface SendMessageResult {
   conversation: Conversation
   userMessage: Message
   assistantMessage: Message
-  /** Messages restants aujourd'hui (quota journalier) */
-  remainingToday?: number
+  /** Crédits Vanessa après ce message */
+  wallet?: WalletView
 }

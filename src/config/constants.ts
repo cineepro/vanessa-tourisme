@@ -398,6 +398,7 @@ export const ROUTES = {
   notifications: '/notifications',
   bookGuide: (guideId: string) => `/reserver-agent/${guideId}`,
   myGuides: '/mes-agents',
+  credits: '/credits',
 
   // Console superadmin
   agency: '/admin',
