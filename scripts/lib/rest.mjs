@@ -28,11 +28,21 @@ export class RestError extends Error {
 }
 
 async function request(method, path, body) {
-  const res = await fetch(`${ENDPOINT}${path}`, {
-    method,
-    headers: { 'content-type': 'application/json', 'x-appwrite-project': PROJECT, 'x-appwrite-key': KEY },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  let res
+  for (let attempt = 1; ; attempt++) {
+    try {
+      res = await fetch(`${ENDPOINT}${path}`, {
+        method,
+        headers: { 'content-type': 'application/json', 'x-appwrite-project': PROJECT, 'x-appwrite-key': KEY },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      })
+      break
+    } catch (e) {
+      // coupure réseau : on réessaie quelques fois avant d’abandonner
+      if (attempt >= 4) throw e
+      await new Promise((r) => setTimeout(r, 1500 * attempt))
+    }
+  }
   const text = await res.text()
   let data = null
   try {

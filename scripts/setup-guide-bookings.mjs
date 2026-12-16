@@ -122,10 +122,20 @@ for (const [fnId, name, vars, extraEvents] of [
     const f = await api('GET', `/functions/${fnId}`)
     const { variables } = await api('GET', `/functions/${fnId}/variables`)
     for (const [key, value] of Object.entries(vars)) {
-      const v = variables.find((x) => x.key === key)
+      const vid = key.toLowerCase()
+      const v = variables.find((x) => x.key === key || x.$id === vid)
       if (v?.value === value) console.log(`  variable ${key} : ok`)
       else if (v) await change(`variable ${key} = ${value}`, () => api('PUT', `/functions/${fnId}/variables/${v.$id}`, { key, value }))
-      else await change(`variable ${key} = ${value}`, () => api('POST', `/functions/${fnId}/variables`, { variableId: key.toLowerCase(), key, value, secret: false }))
+      else
+        await change(`variable ${key} = ${value}`, async () => {
+          try {
+            return await api('POST', `/functions/${fnId}/variables`, { variableId: vid, key, value, secret: false })
+          } catch (e) {
+            if (e.status !== 409) throw e
+            // elle existe déjà (coupure réseau précédente) : on la met à jour
+            return api('PUT', `/functions/${fnId}/variables/${vid}`, { key, value })
+          }
+        })
     }
     const missingEvents = extraEvents.filter((e) => !(f.events || []).includes(e))
     if (missingEvents.length > 0) {
