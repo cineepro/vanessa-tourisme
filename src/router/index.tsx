@@ -43,6 +43,8 @@ const MyGuideBookingsPage = lazy(() => import('@/pages/account/MyGuideBookingsPa
 const GuideBookingsAdminPage = lazy(() => import('@/pages/agency/GuideBookingsAdminPage'))
 const CreditsAdminPage = lazy(() => import('@/pages/agency/CreditsAdminPage'))
 const CreditsPage = lazy(() => import('@/pages/account/CreditsPage'))
+const PaymentReturnPage = lazy(() => import('@/pages/account/PaymentReturnPage'))
+const PaymentsAdminPage = lazy(() => import('@/pages/agency/PaymentsAdminPage'))
 const BookPage = lazy(() => import('@/pages/account/BookPage'))
 const MyBookingsPage = lazy(() => import('@/pages/account/MyBookingsPage'))
 const BookingDetailPage = lazy(() => import('@/pages/account/BookingDetailPage'))
@@ -124,6 +126,7 @@ export const AppRouter = () => {
               <Route path="/reserver-agent/:guideId" element={<BookGuidePage />} />
               <Route path="/mes-agents" element={<MyGuideBookingsPage />} />
               <Route path="/credits" element={<CreditsPage />} />
+              <Route path="/paiement/retour/:reference" element={<PaymentReturnPage />} />
             </Route>
           </Route>
 
@@ -145,6 +148,7 @@ export const AppRouter = () => {
                 <Route path="reservations" element={<AgencyBookingsPage />} />
                 <Route path="agents-reservations" element={<GuideBookingsAdminPage />} />
                 <Route path="credits" element={<CreditsAdminPage />} />
+                <Route path="paiements" element={<PaymentsAdminPage />} />
                 <Route path="avis" element={<AgencyReviewsPage />} />
               </Route>
             </Route>

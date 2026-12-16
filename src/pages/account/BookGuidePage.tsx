@@ -1,6 +1,6 @@
 // src/pages/account/BookGuidePage.tsx — Vanessa Tourisme
 import { useMemo, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { Minus, Plus } from 'lucide-react'
 
 import { Button, buttonClasses } from '@/components/ui/Button'
@@ -38,7 +38,6 @@ const addDays = (key: string, n: number) => {
 
 export default function BookGuidePage() {
   const { guideId } = useParams<{ guideId: string }>()
-  const navigate = useNavigate()
   const { user } = useAuth()
   const today = toDateKey(new Date())
 
@@ -134,12 +133,9 @@ export default function BookGuidePage() {
     if (!created) return
     setPaying(true)
     try {
-      await payGuideBooking(created.$id)
-      toast.success('Réservation confirmée', `${g.fullName} vous attend.`)
-      navigate(ROUTES.myGuides)
+      await payGuideBooking(created.$id) // quitte le site pour FedaPay
     } catch (err) {
       toast.error('Paiement impossible', getErrorMessage(err))
-    } finally {
       setPaying(false)
     }
   }
@@ -167,7 +163,7 @@ export default function BookGuidePage() {
             {formatPrice(created.totalAmount, created.currency)}
           </p>
           <p className="rounded-xl bg-accent-50 px-4 py-3 text-sm text-accent-900">
-            Mode test : aucun argent réel n’est prélevé. Le paiement par mobile money arrive prochainement.
+            Paiement sécurisé par FedaPay : mobile money (MTN, Moov…) ou carte. Vous serez redirigé puis ramené ici.
           </p>
           <p className="text-xs text-sable-500">L’agent est réservé pour vous pendant 30 minutes.</p>
           <Button fullWidth size="lg" isLoading={paying} onClick={() => void handlePay()}>

@@ -1,4 +1,5 @@
 // src/pages/account/CreditsPage.tsx — Vanessa Tourisme
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
 
@@ -9,13 +10,28 @@ import { useAsync } from '@/hooks/useAsync'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { cn } from '@/lib/cn'
 import { formatPrice } from '@/lib/format'
+import { getErrorMessage } from '@/lib/appwrite'
 import { getWallet } from '@/services/credits.service'
+import { listMyOrders, startCheckout } from '@/services/payments.service'
+import { toast } from '@/store/ui.store'
 
 export default function CreditsPage() {
   useDocumentTitle('Mes crédits Vanessa')
   const data = useAsync(() => getWallet(), [])
   const wallet = data.data?.wallet
   const plans = data.data?.plans ?? []
+  const orders = useAsync(() => listMyOrders(), [])
+  const [buying, setBuying] = useState<string | null>(null)
+
+  const buy = async (planId: string) => {
+    setBuying(planId)
+    try {
+      await startCheckout({ kind: 'plan', planId }) // quitte le site pour FedaPay
+    } catch (err) {
+      toast.error('Paiement impossible', getErrorMessage(err))
+      setBuying(null)
+    }
+  }
 
   return (
     <div className="container-page max-w-3xl py-8 sm:py-12">
@@ -61,10 +77,34 @@ export default function CreditsPage() {
               {formatPrice(p.price)}
               {p.type === 'monthly' && <span className="text-sm font-medium text-sable-500"> / mois</span>}
             </p>
-            <Button className="mt-3" disabled>Paiement bientôt disponible</Button>
+            <Button className="mt-3" isLoading={buying === p.id} disabled={buying !== null} onClick={() => void buy(p.id)}>
+              {p.type === 'monthly' ? 'S’abonner' : 'Acheter'}
+            </Button>
           </article>
         ))}
       </div>
+
+      {orders.data && orders.data.length > 0 && (
+        <section className="mt-10">
+          <h2 className="font-display text-xl font-bold text-sable-900">Mes paiements</h2>
+          <ul className="mt-3 divide-y divide-sable-100 rounded-3xl border border-sable-200 bg-white">
+            {orders.data.map((o) => (
+              <li key={o.$id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
+                <span>
+                  <span className="font-medium text-sable-900">{o.planName ?? 'Paiement'}</span>
+                  <span className="block text-xs text-sable-500">Réf. {o.reference} · {new Date(o.paidAt ?? o.$createdAt).toLocaleDateString('fr-FR')}</span>
+                </span>
+                <span className="text-right">
+                  <span className="font-semibold text-sable-900">{formatPrice(o.amount)}</span>
+                  <span className={cn('block text-xs', o.status === 'paid' ? 'text-primary-700' : o.status === 'pending' ? 'text-sable-500' : 'text-danger-700')}>
+                    {{ paid: 'Payé', pending: 'En attente', failed: 'Échoué', canceled: 'Annulé' }[o.status]}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <Link to={ROUTES.chat} className={cn(buttonClasses({ variant: 'outline' }), 'mt-8')}>
         <Sparkles className="h-4 w-4" aria-hidden="true" /> Retour à Vanessa

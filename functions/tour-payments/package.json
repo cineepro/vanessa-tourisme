@@ -1,0 +1,8 @@
+{
+  "name": "tour-payments",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vanessa Tourisme : paiements FedaPay (crédits Vanessa et réservations d'agents).",
+  "main": "src/main.js"
+}

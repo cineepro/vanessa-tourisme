@@ -10,6 +10,7 @@ import {
   TriangleAlert,
   Users,
   Sparkles,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -28,6 +29,7 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: `${ROUTES.agency}/agents-reservations`, label: 'Agents réservés', icon: CalendarCheck },
   { to: `${ROUTES.agency}/sites`, label: 'Sites', icon: Compass },
   { to: `${ROUTES.agency}/guides`, label: 'Agents de visite', icon: Users },
+  { to: `${ROUTES.agency}/paiements`, label: 'Paiements', icon: Wallet },
   { to: `${ROUTES.agency}/credits`, label: 'Crédits Vanessa', icon: Sparkles },
   { to: `${ROUTES.agency}/avis`, label: 'Avis', icon: MessageSquareQuote },
 ]

@@ -74,6 +74,7 @@ export const env = {
     createBooking: fnId(raw.VITE_FN_CREATE_BOOKING, 'tour-create-booking', '6b1f1a9a000e9d790517'),
     bookingStatus: fnId(raw.VITE_FN_BOOKING_STATUS, 'tour-booking-status', '6b1f1ce8000dffe9a1a1'),
     review: fnId(raw.VITE_FN_REVIEW, 'tour-review', '6b1f1e9f0011b1b36049'),
+    payments: fnId(raw.VITE_FN_PAYMENTS, 'tour-payments', 'tour-payments'),
   },
 
   isDev: raw.DEV,

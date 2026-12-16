@@ -32,12 +32,9 @@ export default function MyGuideBookingsPage() {
   const pay = async (booking: GuideBooking) => {
     setBusyId(booking.$id)
     try {
-      await payGuideBooking(booking.$id)
-      toast.success('Réservation confirmée')
-      list.reload()
+      await payGuideBooking(booking.$id) // quitte le site pour FedaPay
     } catch (err) {
       toast.error('Paiement impossible', getErrorMessage(err))
-    } finally {
       setBusyId(null)
     }
   }

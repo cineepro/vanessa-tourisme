@@ -312,6 +312,21 @@ export const COLLECTIONS = [
     indexes: [unique('idx_user_day', ['userId', 'dayKey'])],
   },
   {
+    id: idFrom('VITE_APPWRITE_COLLECTION_TOUR_ORDERS', 'tour_orders'),
+    name: 'Tourisme : paiements (FedaPay)',
+    documentSecurity: false,
+    permissions: [],
+    attributes: [
+      str('reference', 24, req), str('userId', 36, req), str('kind', 20, req),
+      str('planId', 40), str('planName', 80), str('planType', 10), int('planDays', { min: 0, default: 0 }), int('tokens', { min: 0, default: 0 }),
+      str('guideBookingId', 36),
+      int('amount', { ...req, min: 0 }), enm('currency', CURRENCIES, { default: 'XOF' }),
+      enm('status', ['pending', 'paid', 'failed', 'canceled'], { default: 'pending' }),
+      str('fedapayId', 20), str('fedapayStatus', 20), str('payUrl', 600), str('note', 300), dt('paidAt'),
+    ],
+    indexes: [unique('idx_reference', ['reference']), idx('idx_user', ['userId']), idx('idx_fedapay', ['fedapayId'])],
+  },
+  {
     id: idFrom('VITE_APPWRITE_COLLECTION_TOUR_WALLETS', 'tour_wallets'),
     name: 'Tourisme : crédits Vanessa',
     documentSecurity: false,

@@ -38,6 +38,7 @@ export const BUCKETS = {
 /** IDs des Appwrite Functions (voir .env) */
 export const FUNCTIONS = {
   chat: env.fn.chat,
+  payments: env.fn.payments,
   createBooking: env.fn.createBooking,
   bookingStatus: env.fn.bookingStatus,
   review: env.fn.review,

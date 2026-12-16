@@ -3,13 +3,15 @@
 // `tour-create-booking` (action guide_*) : prix, disponibilité et statuts sont décidés côté serveur.
 import { COLLECTIONS, FUNCTIONS } from '@/config/appwrite-ids'
 import { executeFunction, listDocuments, Query } from '@/lib/appwrite'
+import { startCheckout } from '@/services/payments.service'
 import type { CreateGuideBookingInput, GuideBooking } from '@/types'
 
 const run = async (payload: Record<string, unknown>): Promise<GuideBooking> =>
   (await executeFunction<{ booking: GuideBooking }>(FUNCTIONS.createBooking, payload)).booking
 
 export const createGuideBooking = (input: CreateGuideBookingInput) => run({ action: 'guide_create', ...input })
-export const payGuideBooking = (bookingId: string) => run({ action: 'guide_pay', bookingId })
+/** Redirige vers FedaPay : la réservation est confirmée au retour, une fois le paiement vérifié. */
+export const payGuideBooking = (bookingId: string) => startCheckout({ kind: 'guide', bookingId })
 export const cancelGuideBooking = (bookingId: string, reason?: string) => run({ action: 'guide_cancel', bookingId, reason })
 export const completeGuideBooking = (bookingId: string) => run({ action: 'guide_complete', bookingId })
 export const markGuidePaidOut = (bookingId: string) => run({ action: 'guide_payout', bookingId })

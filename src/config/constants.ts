@@ -399,6 +399,7 @@ export const ROUTES = {
   bookGuide: (guideId: string) => `/reserver-agent/${guideId}`,
   myGuides: '/mes-agents',
   credits: '/credits',
+  paymentReturn: (reference: string) => `/paiement/retour/${reference}`,
 
   // Console superadmin
   agency: '/admin',
