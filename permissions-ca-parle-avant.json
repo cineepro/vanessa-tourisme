@@ -1,0 +1,26 @@
+{
+  "users": {
+    "id": "69d456ee0037ec28f8ef",
+    "permissions": [
+      "create(\"users\")",
+      "read(\"users\")",
+      "update(\"users\")"
+    ]
+  },
+  "transactions": {
+    "id": "69d45401002546121644",
+    "permissions": [
+      "create(\"users\")",
+      "read(\"users\")",
+      "update(\"users\")"
+    ]
+  },
+  "vanessa_user_memory": {
+    "id": "vanessa_user_memory",
+    "permissions": [
+      "create(\"users\")",
+      "read(\"users\")",
+      "update(\"users\")"
+    ]
+  }
+}
