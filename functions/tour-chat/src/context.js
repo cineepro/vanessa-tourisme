@@ -122,7 +122,17 @@ export async function loadAgentsBySite(api) {
 
 const fcfa = (n) => `${Number(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} F CFA`
 
+function parseVisit(raw) {
+  try {
+    const v = JSON.parse(raw || '{}')
+    return { operatorName: v.operatorName || '', operatorContact: v.operatorContact || '', visitNote: v.visitNote || '' }
+  } catch {
+    return { operatorName: '', operatorContact: '', visitNote: '' }
+  }
+}
+
 export function siteBlock(site, agents = []) {
+  const visit = parseVisit(site.visitInfo)
   const lines = [
     `• ${site.name} (${site.city}, ${site.department}) : ${site.summary}`,
     site.vibes?.length ? `  Ambiance : ${site.vibes.join(', ')}` : null,
@@ -134,8 +144,8 @@ export function siteBlock(site, agents = []) {
     site.openingHours ? `  Horaires : ${site.openingHours}` : null,
     `  Accès : ${ACCESS_LABELS[site.visitAccess] || ACCESS_LABELS.open}`,
     `  Visite guidée : ${GUIDED_LABELS[site.guidedVisit] || GUIDED_LABELS.none}`,
-    site.operatorName ? `  Gestionnaire du site : ${site.operatorName}${site.operatorContact ? ` (${site.operatorContact})` : ''}` : '  Gestionnaire du site : aucun organisme connu',
-    site.visitNote ? `  Pour visiter : ${String(site.visitNote).slice(0, 300)}` : null,
+    visit.operatorName ? `  Gestionnaire du site : ${visit.operatorName}${visit.operatorContact ? ` (${visit.operatorContact})` : ''}` : '  Gestionnaire du site : aucun organisme connu',
+    visit.visitNote ? `  Pour visiter : ${String(visit.visitNote).slice(0, 300)}` : null,
     site.practicalInfo ? `  Infos pratiques : ${String(site.practicalInfo).slice(0, 300)}` : null,
     site.aiContext ? `  À savoir : ${String(site.aiContext).slice(0, 400)}` : null,
     ...agents.slice(0, 3).map((g) => `  Agent de visite : ${g.fullName}, ${fcfa(g.dailyPrice)} par jour${g.languages?.length ? ` (langues : ${g.languages.join(', ')})` : ''}`),

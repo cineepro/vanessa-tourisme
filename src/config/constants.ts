@@ -384,6 +384,7 @@ export const ROUTES = {
   about: '/a-propos',
   terms: '/terms',
   privacy: '/privacy',
+  refund: '/remboursement',
 
   // Authentification (mêmes chemins que Vanessa)
   login: '/login',

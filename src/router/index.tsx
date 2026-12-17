@@ -25,6 +25,7 @@ const PracticalInfoPage = lazy(() => import('@/pages/public/PracticalInfoPage'))
 const AboutPage = lazy(() => import('@/pages/public/AboutPage'))
 const TermsPage = lazy(() => import('@/pages/public/TermsPage'))
 const PrivacyPage = lazy(() => import('@/pages/public/PrivacyPage'))
+const RefundPage = lazy(() => import('@/pages/public/RefundPage'))
 const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'))
 
 // Authentification
@@ -100,6 +101,7 @@ export const AppRouter = () => {
             <Route path="/a-propos" element={<AboutPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/remboursement" element={<RefundPage />} />
 
             {/* Authentification (mêmes chemins que Vanessa) */}
             <Route path="/login" element={<LoginPage />} />

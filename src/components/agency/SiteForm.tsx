@@ -1,4 +1,5 @@
 // src/components/agency/SiteForm.tsx — Vanessa Tourisme
+import { serializeVisitInfo, siteVisitInfo } from '@/lib/visit-info'
 import { useState, type FormEvent } from 'react'
 import { LocateFixed } from 'lucide-react'
 
@@ -116,9 +117,7 @@ function toDraft(site?: Site | null): SiteDraft {
     openingHours: site?.openingHours ?? '',
     visitAccess: site?.visitAccess ?? 'open',
     guidedVisit: site?.guidedVisit ?? 'none',
-    operatorName: site?.operatorName ?? '',
-    operatorContact: site?.operatorContact ?? '',
-    visitNote: site?.visitNote ?? '',
+    ...(site ? siteVisitInfo(site) : { operatorName: '', operatorContact: '', visitNote: '' }),
     cover: site?.coverId ? [site.coverId] : [],
     gallery: site?.gallery ?? [],
     videoUrl: site?.videoUrl ?? '',
@@ -197,9 +196,7 @@ function buildInput(draft: SiteDraft): SiteInput {
     openingHours: emptyToNull(draft.openingHours),
     visitAccess: draft.visitAccess,
     guidedVisit: draft.guidedVisit,
-    operatorName: emptyToNull(draft.operatorName),
-    operatorContact: emptyToNull(draft.operatorContact),
-    visitNote: emptyToNull(draft.visitNote),
+    visitInfo: serializeVisitInfo({ operatorName: draft.operatorName, operatorContact: draft.operatorContact, visitNote: draft.visitNote }),
     coverId: draft.cover[0] ?? null,
     gallery: draft.gallery,
     videoUrl: emptyToNull(draft.videoUrl),

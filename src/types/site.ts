@@ -86,11 +86,8 @@ export interface Site extends BaseDoc {
   visitAccess: VisitAccess
   /** Visite guidée proposée sur place par le site ou son gestionnaire */
   guidedVisit: GuidedVisit
-  /** Organisme qui gère le site (mairie, association, parc…) */
-  operatorName: string | null
-  operatorContact: string | null
-  /** Comment organiser la visite (réserver 48 h avant, etc.) */
-  visitNote: string | null
+  /** JSON : gestionnaire du site, contact et consigne de visite (voir lib/visit-info.ts) */
+  visitInfo: string | null
 
   coverId: string | null
   gallery: string[]

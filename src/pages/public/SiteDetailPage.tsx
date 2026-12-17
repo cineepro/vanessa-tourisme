@@ -1,4 +1,5 @@
 // src/pages/public/SiteDetailPage.tsx — Vanessa Tourisme
+import { siteVisitInfo } from '@/lib/visit-info'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   Accessibility,
@@ -57,6 +58,7 @@ export default function SiteDetailPage() {
   const requireAuth = useRequireAuth()
 
   const { data: site, isLoading, error } = useSite(slug)
+  const visit = siteVisitInfo(site ?? { visitInfo: null })
   useDocumentTitle(site?.name)
 
   const { data: guides } = useSiteGuides(site?.$id)
@@ -304,15 +306,15 @@ export default function SiteDetailPage() {
                 </p>
               </div>
             </div>
-            {(site.operatorName || site.visitNote) && (
+            {(visit.operatorName || visit.visitNote) && (
               <div className="space-y-1 rounded-2xl bg-sable-50 p-4 text-sable-700">
-                {site.operatorName && (
+                {visit.operatorName && (
                   <p>
-                    <span className="font-semibold">Gestionnaire :</span> {site.operatorName}
-                    {site.operatorContact ? ` · ${site.operatorContact}` : ''}
+                    <span className="font-semibold">Gestionnaire :</span> {visit.operatorName}
+                    {visit.operatorContact ? ` · ${visit.operatorContact}` : ''}
                   </p>
                 )}
-                {site.visitNote && <p>{site.visitNote}</p>}
+                {visit.visitNote && <p>{visit.visitNote}</p>}
               </div>
             )}
             <p className="text-sm text-sable-500">

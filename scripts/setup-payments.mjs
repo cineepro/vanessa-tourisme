@@ -15,7 +15,7 @@ const APPLY = process.argv.includes('--apply')
 const IDS = ['tour_orders']
 let def
 let ID
-const FN_PAY = 'tour-payments' // ID à saisir à la création de la function
+const FN_PAY = process.env.FN_PAYMENTS_ID || '6b2308880031b4835f4d' // ID de la function tour-payments dans Appwrite
 const FN_CREATE = '6b1f1a9a000e9d790517' // tour-create-booking
 const KEEP = [
   'name', 'runtime', 'execute', 'events', 'schedule', 'timeout', 'enabled', 'logging', 'entrypoint',

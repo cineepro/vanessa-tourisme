@@ -53,6 +53,9 @@ export function Footer() {
             <Link to={ROUTES.privacy} className="hover:text-white">
               Confidentialité
             </Link>
+            <Link to={ROUTES.refund} className="hover:text-white">
+              Remboursement
+            </Link>
           </div>
         </div>
       </div>

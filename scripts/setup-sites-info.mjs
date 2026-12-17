@@ -1,6 +1,6 @@
 // scripts/setup-sites-info.mjs — Vanessa Tourisme, étape E (Vanessa guide d'information)
 // 1. Ajoute à la collection des sites les colonnes « possibilité de visite » :
-//    visitAccess, guidedVisit, operatorName, operatorContact, visitNote.
+//    visitAccess, guidedVisit, visitInfo (gestionnaire + consigne, en JSON).
 // 2. Renseigne ces champs sur les 4 sites de démonstration (seulement s'ils sont encore vides).
 // Sans option : affiche ce qui serait fait. Avec --apply : applique. Relançable sans risque.
 //
@@ -101,14 +101,7 @@ for (const cid of IDS) {
       }
     }
 
-    const haveIdx = new Set()
-    if (found.exists) {
-      const list = await api('GET', `${base}/indexes`)
-      ;(list.indexes || []).forEach((x) => haveIdx.add(x.key))
-    }
-    for (const x of def.indexes.filter((i) => !haveIdx.has(i.key))) {
-      await change(`index ${x.key}`, () => api('POST', `${base}/indexes`, { key: x.key, type: x.type, [API[mode].idxField]: x.attributes }))
-    }
+    // Les index existants de la collection ne sont pas touchés.
   })
 }
 
@@ -121,10 +114,11 @@ const DEMO = {
 }
 await step('sites de démonstration (infos de visite)', async () => {
   const docBase = mode === 'tables' ? `/tablesdb/${DB}/tables/${ID}/rows` : `/databases/${DB}/collections/${ID}/documents`
-  for (const [id, values] of Object.entries(DEMO)) {
+  for (const [id, v] of Object.entries(DEMO)) {
+    const values = { visitAccess: v.visitAccess, guidedVisit: v.guidedVisit, visitInfo: JSON.stringify({ operatorName: v.operatorName, operatorContact: v.operatorContact, visitNote: v.visitNote }) }
     const doc = await getOrNull(`${docBase}/${id}`)
     if (!doc) { console.log(`  ${id} : absent (ignoré)`); continue }
-    if (doc.guidedVisit && doc.visitAccess && doc.visitNote) { console.log(`  ${id} : déjà renseigné`); continue }
+    if (doc.visitInfo) { console.log(`  ${id} : déjà renseigné`); continue }
     const data = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ''))
     await change(`renseigner ${id}`, () => api('PATCH', `${docBase}/${id}`, mode === 'tables' ? { data } : { data }))
   }

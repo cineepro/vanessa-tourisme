@@ -26,7 +26,7 @@ export default function PrivacyPage() {
             renseigner. Elles ne sont visibles que de vous.
           </li>
           <li>
-            <strong>Vos réservations</strong> : prestation, date, participants, coordonnées de contact,
+            <strong>Vos réservations d’agents</strong> : prestation, date, participants, coordonnées de contact,
             demandes particulières, paiement.
           </li>
           <li>
@@ -45,9 +45,9 @@ export default function PrivacyPage() {
       <LegalSection title="2. Pourquoi nous les utilisons">
         <ul className="list-disc space-y-1.5 pl-6">
           <li>Gérer votre compte et sécuriser la connexion.</li>
-          <li>Traiter vos réservations et les transmettre à l’agence concernée.</li>
+          <li>Traiter vos achats de crédits et vos réservations d’agents de visite.</li>
           <li>Vous conseiller et vous accompagner grâce à Vanessa.</li>
-          <li>Vous envoyer des confirmations et rappels liés à vos réservations.</li>
+          <li>Vous envoyer des confirmations et rappels liés à vos achats et réservations.</li>
           <li>Modérer les avis, prévenir les abus et améliorer le service.</li>
         </ul>
       </LegalSection>
@@ -64,8 +64,12 @@ export default function PrivacyPage() {
       <LegalSection title="4. Avec qui nous les partageons">
         <ul className="list-disc space-y-1.5 pl-6">
           <li>
-            <strong>L’agence et le guide</strong> de votre réservation, pour les coordonnées et informations
+            <strong>L’agent de visite</strong> de votre réservation, pour les coordonnées et informations
             nécessaires à la visite.
+          </li>
+          <li>
+            <strong>FedaPay</strong>, prestataire de paiement : il traite directement vos informations de
+            paiement (Mobile Money, carte) ; nous n’y avons pas accès.
           </li>
           <li>
             <strong>Nos prestataires techniques</strong> : hébergement et base de données (Appwrite), envoi
