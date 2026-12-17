@@ -45,9 +45,6 @@ const CreditsAdminPage = lazy(() => import('@/pages/agency/CreditsAdminPage'))
 const CreditsPage = lazy(() => import('@/pages/account/CreditsPage'))
 const PaymentReturnPage = lazy(() => import('@/pages/account/PaymentReturnPage'))
 const PaymentsAdminPage = lazy(() => import('@/pages/agency/PaymentsAdminPage'))
-const BookPage = lazy(() => import('@/pages/account/BookPage'))
-const MyBookingsPage = lazy(() => import('@/pages/account/MyBookingsPage'))
-const BookingDetailPage = lazy(() => import('@/pages/account/BookingDetailPage'))
 const FavoritesPage = lazy(() => import('@/pages/account/FavoritesPage'))
 const ProfilePage = lazy(() => import('@/pages/account/ProfilePage'))
 const NotificationsPage = lazy(() => import('@/pages/account/NotificationsPage'))
@@ -57,8 +54,6 @@ const AgencyLayout = lazy(() => import('@/pages/agency/AgencyLayout'))
 const AgencyDashboardPage = lazy(() => import('@/pages/agency/DashboardPage'))
 const AgencySitesPage = lazy(() => import('@/pages/agency/SitesAdminPage'))
 const AgencyGuidesPage = lazy(() => import('@/pages/agency/GuidesAdminPage'))
-const AgencyOffersPage = lazy(() => import('@/pages/agency/OffersAdminPage'))
-const AgencyBookingsPage = lazy(() => import('@/pages/agency/BookingsAdminPage'))
 const AgencyReviewsPage = lazy(() => import('@/pages/agency/ReviewsAdminPage'))
 
 /* ------------------------------------------------------------
@@ -117,9 +112,6 @@ export const AppRouter = () => {
 
             {/* Connexion requise */}
             <Route element={<ProtectedRoute />}>
-              <Route path="/reserver/:offerId" element={<BookPage />} />
-              <Route path="/mes-reservations" element={<MyBookingsPage />} />
-              <Route path="/mes-reservations/:id" element={<BookingDetailPage />} />
               <Route path="/favoris" element={<FavoritesPage />} />
               <Route path="/profil" element={<ProfilePage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
@@ -144,8 +136,6 @@ export const AppRouter = () => {
                 <Route index element={<AgencyDashboardPage />} />
                 <Route path="sites" element={<AgencySitesPage />} />
                 <Route path="guides" element={<AgencyGuidesPage />} />
-                <Route path="offres" element={<AgencyOffersPage />} />
-                <Route path="reservations" element={<AgencyBookingsPage />} />
                 <Route path="agents-reservations" element={<GuideBookingsAdminPage />} />
                 <Route path="credits" element={<CreditsAdminPage />} />
                 <Route path="paiements" element={<PaymentsAdminPage />} />
@@ -155,6 +145,8 @@ export const AppRouter = () => {
           </Route>
 
           <Route path="/agence/*" element={<Navigate to="/admin" replace />} />
+          <Route path="/reserver/*" element={<Navigate to="/guides" replace />} />
+          <Route path="/mes-reservations/*" element={<Navigate to="/mes-agents" replace />} />
           <Route path="/accueil" element={<Navigate to="/" replace />} />
           <Route element={<PageShell />}>
             <Route path="*" element={<NotFoundPage />} />

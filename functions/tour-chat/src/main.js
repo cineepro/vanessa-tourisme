@@ -51,7 +51,7 @@ import {
   buildSystemPrompt,
   loadArticles,
   loadNearbyPlaces,
-  loadOffersForSite,
+  loadAgentsBySite,
   loadSites,
   norm,
   pickSites,
@@ -280,7 +280,7 @@ async function sendRoute({ api, user, body, error }) {
   if (siteContextId) {
     const site = await getOrNull(api, COL.sites, siteContextId)
     if (site && site.status === 'published') {
-      siteContext = { site, offers: await loadOffersForSite(api, site.$id) }
+      siteContext = { site }
     }
   }
 
@@ -290,7 +290,8 @@ async function sendRoute({ api, user, body, error }) {
   const places = location ? await loadNearbyPlaces(api, location, input.message) : []
   const articles = mode === 'culture' || mode === 'general' ? await loadArticles(api, input.message) : []
 
-  const system = buildSystemPrompt({ mode, language: input.language, user: { name: user.name }, profile, siteContext, sites, places, articles, location })
+  const agentsBySite = await loadAgentsBySite(api)
+  const system = buildSystemPrompt({ mode, language: input.language, user: { name: user.name }, profile, siteContext, sites, places, articles, location, agentsBySite })
 
   /* 4. Vanessa */
   const startedAt = Date.now()

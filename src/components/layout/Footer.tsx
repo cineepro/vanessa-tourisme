@@ -36,7 +36,7 @@ export function Footer() {
           </h2>
           <ul className="mt-4 space-y-2.5 text-sm">
             <FooterLink to={ROUTES.chat}>Parler à Vanessa</FooterLink>
-            <FooterLink to={ROUTES.bookings}>Mes réservations</FooterLink>
+            <FooterLink to={ROUTES.myGuides}>Mes agents</FooterLink>
             <FooterLink to={ROUTES.favorites}>Mes favoris</FooterLink>
             <FooterLink to={ROUTES.about}>À propos</FooterLink>
           </ul>

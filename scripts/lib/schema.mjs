@@ -94,6 +94,8 @@ export const COLLECTIONS = [
       enm('budgetLevel', ['gratuit', 'bas', 'moyen', 'eleve']), int('entranceFee', { min: 0, default: 0 }),
       bool('familyFriendly', false), bool('accessibleMobility', false),
       str('practicalInfo', 5000), str('openingHours', 500),
+      enm('visitAccess', ['open', 'on_request', 'closed'], { default: 'open' }), enm('guidedVisit', ['none', 'available'], { default: 'none' }),
+      str('operatorName', 160), str('operatorContact', 120), str('visitNote', 500),
       str('coverId', 36), str('gallery', 36, arr), url('videoUrl'), str('aiContext', 8000),
       flt('ratingAvg', { default: 0 }), int('ratingCount', { default: 0 }),
       enm('status', PUBLISH, { default: 'draft' }), bool('featured', false), dt('publishedAt'),

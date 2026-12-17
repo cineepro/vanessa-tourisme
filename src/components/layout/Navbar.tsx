@@ -147,7 +147,6 @@ export function Navbar() {
                     <MenuLink to={ROUTES.profile} icon={<User className="h-4 w-4" />} label="Mon profil" />
                     <MenuLink to={ROUTES.credits} icon={<Sparkles className="h-4 w-4" />} label="Mes crédits" />
                     <MenuLink to={ROUTES.myGuides} icon={<CalendarCheck className="h-4 w-4" />} label="Mes agents" />
-                    <MenuLink to={ROUTES.bookings} icon={<CalendarCheck className="h-4 w-4" />} label="Mes réservations" />
                     <MenuLink to={ROUTES.favorites} icon={<Heart className="h-4 w-4" />} label="Mes favoris" />
                     {isSuperAdmin && (
                       <MenuLink to={ROUTES.agency} icon={<LayoutDashboard className="h-4 w-4" />} label="Console admin" />

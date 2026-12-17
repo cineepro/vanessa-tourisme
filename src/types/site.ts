@@ -41,6 +41,8 @@ export type Environment =
 
 export type ClimateFeel = 'chaud' | 'tempere' | 'frais' | 'humide' | 'sec'
 export type Difficulty = 'facile' | 'modere' | 'difficile'
+export type VisitAccess = 'open' | 'on_request' | 'closed'
+export type GuidedVisit = 'none' | 'available'
 export type BudgetLevel = 'gratuit' | 'bas' | 'moyen' | 'eleve'
 
 /** Collection `tour_sites` */
@@ -80,6 +82,15 @@ export interface Site extends BaseDoc {
   accessibleMobility: boolean
   practicalInfo: string | null
   openingHours: string | null
+  /** Accès au site : ouvert, sur demande ou fermé */
+  visitAccess: VisitAccess
+  /** Visite guidée proposée sur place par le site ou son gestionnaire */
+  guidedVisit: GuidedVisit
+  /** Organisme qui gère le site (mairie, association, parc…) */
+  operatorName: string | null
+  operatorContact: string | null
+  /** Comment organiser la visite (réserver 48 h avant, etc.) */
+  visitNote: string | null
 
   coverId: string | null
   gallery: string[]

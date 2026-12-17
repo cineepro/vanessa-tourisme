@@ -21,7 +21,7 @@ const TABS: Tab[] = [
   { to: ROUTES.home, label: 'Accueil', icon: House, end: true },
   { to: ROUTES.sites, label: 'Sites', icon: Compass },
   { to: ROUTES.chat, label: 'Vanessa', icon: MessageCircle, protected: true, highlight: true },
-  { to: ROUTES.bookings, label: 'Réservations', icon: CalendarCheck, protected: true },
+  { to: ROUTES.myGuides, label: 'Mes agents', icon: CalendarCheck, protected: true },
   { to: ROUTES.profile, label: 'Profil', icon: User, protected: true },
 ]
 

@@ -12,7 +12,6 @@ import type {
   TouristProfileInput,
   UserRole,
 } from '@/types'
-import { useBookingStore } from './booking.store'
 import { useChatStore } from './chat.store'
 import { useNotificationsStore } from './notifications.store'
 
@@ -156,7 +155,6 @@ export const useAuthStore = create<AuthState>()((set, get) => {
       }
       // On vide aussi les données privées des autres stores
       useChatStore.getState().reset()
-      useBookingStore.getState().reset()
       useNotificationsStore.getState().reset()
       initPromise = null
       setGuest()

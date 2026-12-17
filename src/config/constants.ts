@@ -366,6 +366,12 @@ export const CHAT_QUICK_PROMPTS: Record<ChatMode, string[]> = {
 /* ------------------------------------------------------------
    Routes de l'application
 ------------------------------------------------------------ */
+export const VISIT_ACCESS_LABELS = {
+  open: 'Ouvert au public',
+  on_request: 'Visite sur demande',
+  closed: 'Fermé pour le moment',
+} as const
+
 export const ROUTES = {
   home: '/',
   sites: '/sites',

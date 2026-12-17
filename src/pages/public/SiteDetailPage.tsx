@@ -20,7 +20,6 @@ import type { ReactNode } from 'react'
 
 import { ArticleCard } from '@/components/articles/ArticleCard'
 import { GuideCard } from '@/components/guides/GuideCard'
-import { PriceTable } from '@/components/guides/PriceTable'
 import { ReviewList } from '@/components/reviews/ReviewList'
 import { BestMonths } from '@/components/sites/BestMonths'
 import { SiteGallery } from '@/components/sites/SiteGallery'
@@ -38,19 +37,18 @@ import {
   ROUTES,
   SITE_BUDGET_LABELS,
   SITE_CATEGORY_LABELS,
+  VISIT_ACCESS_LABELS,
   VIBE_LABELS,
 } from '@/config/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useSiteArticles } from '@/hooks/useArticles'
 import { useFavorites } from '@/hooks/useFavorites'
 import { useSiteGuides } from '@/hooks/useGuides'
-import { useSiteOffers } from '@/hooks/useOffers'
 import { useRequireAuth } from '@/hooks/useRequireAuth'
 import { useRelatedSites, useSite } from '@/hooks/useSites'
 import { cn } from '@/lib/cn'
 import { formatDuration, formatPrice } from '@/lib/format'
 import { directionsUrl } from '@/lib/geo'
-import { getMinPrice } from '@/services/offers.service'
 import { toast } from '@/store/ui.store'
 
 export default function SiteDetailPage() {
@@ -61,7 +59,6 @@ export default function SiteDetailPage() {
   const { data: site, isLoading, error } = useSite(slug)
   useDocumentTitle(site?.name)
 
-  const { data: offers } = useSiteOffers(site?.$id)
   const { data: guides } = useSiteGuides(site?.$id)
   const { data: articles } = useSiteArticles(site?.$id, 3)
   const { data: related } = useRelatedSites(site, 3)
@@ -94,7 +91,8 @@ export default function SiteDetailPage() {
   }
 
   const favorite = isFavorite(site.$id)
-  const minPrice = offers ? getMinPrice(offers) : null
+  const agents = (guides ?? []).filter((g) => g.dailyPrice && g.dailyPrice > 0)
+  const minAgentPrice = agents.length > 0 ? Math.min(...agents.map((g) => g.dailyPrice as number)) : null
 
   const askVanessa = () => {
     const target = `${ROUTES.chat}?mode=advisor&site=${site.$id}`
@@ -289,26 +287,59 @@ export default function SiteDetailPage() {
             />
           </section>
 
-          {/* Prestations */}
-          <section id="reserver" aria-labelledby="offers-title" className="scroll-mt-24 space-y-4">
-            <h2 id="offers-title" className="text-2xl font-bold text-sable-900">
-              Réserver une visite guidée
+          {/* Visiter ce site */}
+          <section id="visiter" aria-labelledby="visit-title" className="scroll-mt-24 space-y-4">
+            <h2 id="visit-title" className="text-2xl font-bold text-sable-900">
+              Visiter ce site
             </h2>
-            <PriceTable offers={offers ?? []} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl border border-sable-200 bg-white p-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-sable-500">Accès</p>
+                <p className="mt-1 font-display text-lg font-bold text-sable-900">{VISIT_ACCESS_LABELS[site.visitAccess ?? 'open']}</p>
+              </div>
+              <div className="rounded-2xl border border-sable-200 bg-white p-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-sable-500">Visite guidée</p>
+                <p className="mt-1 font-display text-lg font-bold text-sable-900">
+                  {site.guidedVisit === 'available' ? 'Proposée sur place' : 'Pas de visite guidée sur place'}
+                </p>
+              </div>
+            </div>
+            {(site.operatorName || site.visitNote) && (
+              <div className="space-y-1 rounded-2xl bg-sable-50 p-4 text-sable-700">
+                {site.operatorName && (
+                  <p>
+                    <span className="font-semibold">Gestionnaire :</span> {site.operatorName}
+                    {site.operatorContact ? ` · ${site.operatorContact}` : ''}
+                  </p>
+                )}
+                {site.visitNote && <p>{site.visitNote}</p>}
+              </div>
+            )}
+            <p className="text-sm text-sable-500">
+              La plateforme vous informe : elle ne vend pas d’entrée ni ne réserve la visite du site.
+            </p>
           </section>
 
-          {guides && guides.length > 0 && (
-            <section aria-labelledby="guides-title" className="space-y-4">
-              <h2 id="guides-title" className="text-2xl font-bold text-sable-900">
-                Les guides de ce site
-              </h2>
+          <section id="agents" aria-labelledby="guides-title" className="scroll-mt-24 space-y-4">
+            <h2 id="guides-title" className="text-2xl font-bold text-sable-900">
+              Se faire accompagner par un agent
+            </h2>
+            <p className="text-sable-600">
+              Un agent de visite vous assiste à la journée : il vous accompagne, vous guide et vous aide sur place. Choisissez
+              le nombre de jours et réservez.
+            </p>
+            {agents.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2">
-                {guides.map((guide) => (
+                {agents.map((guide) => (
                   <GuideCard key={guide.$id} guide={guide} />
                 ))}
               </div>
-            </section>
-          )}
+            ) : (
+              <p className="rounded-2xl border border-dashed border-sable-300 p-5 text-sable-600">
+                Aucun agent n’est encore référencé pour ce site. Demandez conseil à Vanessa.
+              </p>
+            )}
+          </section>
 
           {/* Avis */}
           <section aria-labelledby="reviews-title" className="space-y-4">
@@ -336,21 +367,22 @@ export default function SiteDetailPage() {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="space-y-4 rounded-3xl border border-sable-200 bg-white p-5 shadow-card">
             <div>
-              <p className="text-sm text-sable-500">Visite guidée</p>
+              <p className="text-sm text-sable-500">Agent de visite</p>
               <p className="font-display text-3xl font-extrabold text-sable-900">
-                {minPrice !== null ? (
+                {minAgentPrice !== null ? (
                   <>
                     <span className="text-base font-medium text-sable-500">à partir de </span>
-                    {formatPrice(minPrice)}
+                    {formatPrice(minAgentPrice)}
+                    <span className="text-base font-medium text-sable-500"> / jour</span>
                   </>
                 ) : (
-                  'Sur demande'
+                  'Bientôt disponible'
                 )}
               </p>
             </div>
 
-            <a href="#reserver" className={buttonClasses({ size: 'lg', fullWidth: true })}>
-              Voir les prestations
+            <a href="#agents" className={buttonClasses({ size: 'lg', fullWidth: true })}>
+              Choisir un agent
             </a>
 
             <Button

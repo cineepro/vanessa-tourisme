@@ -22,6 +22,8 @@ import { toast } from '@/store/ui.store'
 import type {
   Agency,
   BudgetLevel,
+  GuidedVisit,
+  VisitAccess,
   ClimateFeel,
   Department,
   Difficulty,
@@ -71,6 +73,11 @@ interface SiteDraft {
   accessibleMobility: boolean
   practicalInfo: string
   openingHours: string
+  visitAccess: VisitAccess
+  guidedVisit: GuidedVisit
+  operatorName: string
+  operatorContact: string
+  visitNote: string
   cover: string[]
   gallery: string[]
   videoUrl: string
@@ -107,6 +114,11 @@ function toDraft(site?: Site | null): SiteDraft {
     accessibleMobility: site?.accessibleMobility ?? false,
     practicalInfo: site?.practicalInfo ?? '',
     openingHours: site?.openingHours ?? '',
+    visitAccess: site?.visitAccess ?? 'open',
+    guidedVisit: site?.guidedVisit ?? 'none',
+    operatorName: site?.operatorName ?? '',
+    operatorContact: site?.operatorContact ?? '',
+    visitNote: site?.visitNote ?? '',
     cover: site?.coverId ? [site.coverId] : [],
     gallery: site?.gallery ?? [],
     videoUrl: site?.videoUrl ?? '',
@@ -183,6 +195,11 @@ function buildInput(draft: SiteDraft): SiteInput {
     accessibleMobility: draft.accessibleMobility,
     practicalInfo: emptyToNull(draft.practicalInfo),
     openingHours: emptyToNull(draft.openingHours),
+    visitAccess: draft.visitAccess,
+    guidedVisit: draft.guidedVisit,
+    operatorName: emptyToNull(draft.operatorName),
+    operatorContact: emptyToNull(draft.operatorContact),
+    visitNote: emptyToNull(draft.visitNote),
     coverId: draft.cover[0] ?? null,
     gallery: draft.gallery,
     videoUrl: emptyToNull(draft.videoUrl),
@@ -350,6 +367,35 @@ export function SiteForm({ agency, initial, onSaved, onCancel }: SiteFormProps) 
           <CheckboxField label="Adapté aux familles" checked={draft.familyFriendly} onChange={(familyFriendly) => set({ familyFriendly })} />
           <CheckboxField label="Accessible aux personnes à mobilité réduite" checked={draft.accessibleMobility} onChange={(accessibleMobility) => set({ accessibleMobility })} />
         </div>
+      </FormSection>
+
+      <FormSection title="Possibilité de visite">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField
+            label="Accès au site"
+            value={draft.visitAccess}
+            onChange={(value) => value && set({ visitAccess: value })}
+            options={[
+              { value: 'open', label: 'Ouvert au public' },
+              { value: 'on_request', label: 'Visite sur demande' },
+              { value: 'closed', label: 'Fermé pour le moment' },
+            ]}
+          />
+          <SelectField
+            label="Visite guidée sur place"
+            value={draft.guidedVisit}
+            onChange={(value) => value && set({ guidedVisit: value })}
+            options={[
+              { value: 'none', label: 'Aucune (un agent peut accompagner)' },
+              { value: 'available', label: 'Proposée sur place' },
+            ]}
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input label="Organisme gestionnaire" value={draft.operatorName} onChange={(e) => set({ operatorName: e.target.value })} maxLength={160} placeholder="Mairie, association, parc…" />
+          <Input label="Contact du gestionnaire" value={draft.operatorContact} onChange={(e) => set({ operatorContact: e.target.value })} maxLength={120} placeholder="+229 …" />
+        </div>
+        <Input label="Comment organiser la visite" value={draft.visitNote} onChange={(e) => set({ visitNote: e.target.value })} maxLength={500} placeholder="Prévenir 48 h à l’avance auprès de la mairie" />
       </FormSection>
 
       <FormSection title="Textes">
