@@ -81,7 +81,6 @@ interface SiteDraft {
   visitNote: string
   cover: string[]
   gallery: string[]
-  videoUrl: string
   aiContext: string
   status: PublishStatus
   featured: boolean
@@ -120,7 +119,6 @@ function toDraft(site?: Site | null): SiteDraft {
     ...(site ? siteVisitInfo(site) : { operatorName: '', operatorContact: '', visitNote: '' }),
     cover: site?.coverId ? [site.coverId] : [],
     gallery: site?.gallery ?? [],
-    videoUrl: site?.videoUrl ?? '',
     aiContext: site?.aiContext ?? '',
     status: site?.status ?? 'draft',
     featured: site?.featured ?? false,
@@ -154,14 +152,6 @@ function validate(draft: SiteDraft): Errors {
 
   const fee = parseNumber(draft.entranceFee)
   if (fee === null || fee < 0) errors.entranceFee = 'Entrez un montant (0 si l’entrée est libre).'
-
-  if (draft.videoUrl.trim()) {
-    try {
-      new URL(draft.videoUrl.trim())
-    } catch {
-      errors.videoUrl = 'Entrez une adresse web valide (https://…).'
-    }
-  }
 
   return errors
 }
@@ -199,7 +189,6 @@ function buildInput(draft: SiteDraft): SiteInput {
     visitInfo: serializeVisitInfo({ operatorName: draft.operatorName, operatorContact: draft.operatorContact, visitNote: draft.visitNote }),
     coverId: draft.cover[0] ?? null,
     gallery: draft.gallery,
-    videoUrl: emptyToNull(draft.videoUrl),
     aiContext: emptyToNull(draft.aiContext),
     status: draft.status,
     featured: draft.featured,
@@ -413,7 +402,6 @@ export function SiteForm({ agency, initial, onSaved, onCancel }: SiteFormProps) 
       <FormSection title="Photos et vidéo">
         <ImageUploader label="Photo principale" bucket="sites" value={draft.cover} onChange={(cover) => set({ cover })} max={1} />
         <ImageUploader label="Galerie" bucket="sites" value={draft.gallery} onChange={(gallery) => set({ gallery })} max={12} hint="12 photos maximum, 5 Mo chacune." />
-        <Input label="Vidéo (adresse web)" value={draft.videoUrl} onChange={(e) => set({ videoUrl: e.target.value })} error={errors.videoUrl} placeholder="https://…" />
       </FormSection>
 
       {formError && (

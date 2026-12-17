@@ -91,7 +91,6 @@ export interface Site extends BaseDoc {
 
   coverId: string | null
   gallery: string[]
-  videoUrl: string | null
   /** Texte dense utilise par Vanessa pour la recommandation */
   aiContext: string | null
 

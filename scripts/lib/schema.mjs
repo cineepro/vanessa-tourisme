@@ -96,7 +96,7 @@ export const COLLECTIONS = [
       str('practicalInfo', 5000), str('openingHours', 500),
       enm('visitAccess', ['open', 'on_request', 'closed'], { default: 'open' }), enm('guidedVisit', ['none', 'available'], { default: 'none' }),
       str('visitInfo', 20000),
-      str('coverId', 36), str('gallery', 36, arr), url('videoUrl'), str('aiContext', 8000),
+      str('coverId', 36), str('gallery', 36, arr), str('aiContext', 8000),
       flt('ratingAvg', { default: 0 }), int('ratingCount', { default: 0 }),
       enm('status', PUBLISH, { default: 'draft' }), bool('featured', false), dt('publishedAt'),
     ],
