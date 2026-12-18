@@ -47,6 +47,7 @@ import {
   saveSettings,
   walletView,
 } from './credits.js'
+import { qdrantEnabled, searchText, searchTourism } from './qdrant.js'
 import {
   buildSystemPrompt,
   loadArticles,
@@ -59,7 +60,7 @@ import {
 
 const MODES = ['general', 'advisor', 'culture', 'companion']
 const MAX_MESSAGE = 1000
-const HISTORY_LIMIT = 12
+const HISTORY_LIMIT = Number(process.env.CHAT_HISTORY_LIMIT) || 6 // moins d'historique renvoyé = moins de jetons
 
 // Simple garde-fou contre les abus (les vrais limites sont les crédits)
 const dailyLimit = () => Math.max(1, Number(process.env.CHAT_DAILY_LIMIT) || 300)
@@ -284,14 +285,31 @@ async function sendRoute({ api, user, body, error }) {
     }
   }
 
-  const catalog = mode === 'culture' || mode === 'companion' ? [] : await loadSites(api)
-  const sites = pickSites(catalog, input.message, profile, siteContext ? 3 : 4).filter((s) => s.$id !== siteContext?.site.$id)
+  /* Recherche ciblée (Qdrant) : quelques passages utiles au lieu de tout le catalogue. Repli sur l'ancienne sélection. */
+  const catalog = await loadSites(api)
+  let sites = []
+  let passages = null
+  let articles = []
+  if (qdrantEnabled() && mode !== 'companion') {
+    try {
+      const found = await searchTourism(searchText(input.message, history), { siteId: siteContext?.site.$id || null, limit: 5 })
+      const ids = []
+      for (const h of found) for (const id of h.siteIds || []) if (!ids.includes(id) && id !== siteContext?.site.$id) ids.push(id)
+      sites = ids.map((id) => catalog.find((s) => s.$id === id)).filter(Boolean).slice(0, 3)
+      passages = found
+    } catch (e) {
+      console.error(`[qdrant] repli sur la sélection classique : ${e?.message || e}`)
+    }
+  }
+  if (passages === null) {
+    sites = mode === 'culture' || mode === 'companion' ? [] : pickSites(catalog, input.message, profile, siteContext ? 3 : 4).filter((s) => s.$id !== siteContext?.site.$id)
+    articles = mode === 'culture' || mode === 'general' ? await loadArticles(api, input.message) : []
+  }
 
   const places = location ? await loadNearbyPlaces(api, location, input.message) : []
-  const articles = mode === 'culture' || mode === 'general' ? await loadArticles(api, input.message) : []
 
   const agentsBySite = await loadAgentsBySite(api)
-  const system = buildSystemPrompt({ mode, language: input.language, user: { name: user.name }, profile, siteContext, sites, places, articles, location, agentsBySite })
+  const system = buildSystemPrompt({ mode, language: input.language, user: { name: user.name }, profile, siteContext, sites, places, articles, location, agentsBySite, passages })
 
   /* 4. Vanessa */
   const startedAt = Date.now()

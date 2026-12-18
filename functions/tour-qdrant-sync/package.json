@@ -1,0 +1,8 @@
+{
+  "name": "tour-qdrant-sync",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vanessa Tourisme : tient l'index Qdrant à jour (sites et articles). Déclenché par événement, et chaque nuit en filet de sécurité.",
+  "main": "src/main.js"
+}

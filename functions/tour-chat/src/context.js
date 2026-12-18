@@ -131,8 +131,20 @@ function parseVisit(raw) {
   }
 }
 
-export function siteBlock(site, agents = []) {
+export function siteBlock(site, agents = [], compact = false) {
   const visit = parseVisit(site.visitInfo)
+  if (compact) {
+    // Fiche courte : le détail (histoire, conseils, ambiance…) arrive sous forme de passages choisis par la recherche
+    return [
+      `• ${site.name} (${site.city}, ${site.department}) : ${String(site.summary || '').slice(0, 160)}`,
+      `  Accès : ${ACCESS_LABELS[site.visitAccess] || ACCESS_LABELS.open} ; ${GUIDED_LABELS[site.guidedVisit] || GUIDED_LABELS.none}`,
+      visit.operatorName ? `  Gestionnaire : ${visit.operatorName}${visit.operatorContact ? ` (${visit.operatorContact})` : ''}` : null,
+      visit.visitNote ? `  Pour visiter : ${String(visit.visitNote).slice(0, 200)}` : null,
+      `  Entrée : ${site.entranceFee > 0 ? fcfa(site.entranceFee) : 'libre'}${site.openingHours ? ` ; horaires : ${String(site.openingHours).slice(0, 120)}` : ''}`,
+      ...agents.slice(0, 2).map((g) => `  Agent de visite : ${g.fullName}, ${fcfa(g.dailyPrice)} par jour`),
+      agents.length === 0 ? '  Agent de visite : aucun référencé' : null,
+    ].filter(Boolean).join('\n')
+  }
   const lines = [
     `• ${site.name} (${site.city}, ${site.department}) : ${site.summary}`,
     site.vibes?.length ? `  Ambiance : ${site.vibes.join(', ')}` : null,
@@ -257,7 +269,7 @@ const MODE_RULES = {
     'Tu accompagnes le touriste PENDANT son séjour : santé, restauration, loisirs, transport, sécurité, conseils pratiques, et la suite de la journée. Appuie-toi sur les lieux proches fournis ; sans lieu, donne des conseils généraux et dis que tu n’as pas d’adresse précise. S’il a besoin d’une aide physique sur place (accompagnement, traduction, démarches), propose un agent de visite à la journée.',
 }
 
-export function buildSystemPrompt({ mode, language, user, profile, siteContext, sites, places, articles, location, agentsBySite = {} }) {
+export function buildSystemPrompt({ mode, language, user, profile, siteContext, sites, places, articles, location, agentsBySite = {}, passages = null }) {
   const firstName = String(user.name || '').split(' ')[0] || 'voyageur'
   const parts = [
     `Tu es Vanessa, l’assistante virtuelle béninoise de la plateforme « Vanessa Tourisme » (ASILLIA, Cotonou). Tu connais le Bénin de l’intérieur et tu accompagnes les touristes : ${MODE_RULES[mode] || MODE_RULES.general}`,
@@ -279,10 +291,13 @@ export function buildSystemPrompt({ mode, language, user, profile, siteContext, 
   }
 
   if (siteContext) {
-    parts.push(`SITE DONT ON PARLE :\n${siteBlock(siteContext.site, agentsBySite[siteContext.site.$id] || [])}`)
+    parts.push(`SITE DONT ON PARLE :\n${siteBlock(siteContext.site, agentsBySite[siteContext.site.$id] || [], passages !== null)}`)
   }
   if (sites.length > 0) {
-    parts.push(`SITES DISPONIBLES (les seuls que tu peux recommander) :\n${sites.map((s) => siteBlock(s, agentsBySite[s.$id] || [])).join('\n')}`)
+    parts.push(`SITES DISPONIBLES (les seuls que tu peux recommander) :\n${sites.map((s) => siteBlock(s, agentsBySite[s.$id] || [], passages !== null)).join('\n')}`)
+  }
+  if (passages && passages.length > 0) {
+    parts.push(`EXTRAITS DE RÉFÉRENCE (informations vérifiées de la plateforme ; appuie-toi dessus et n’invente rien au-delà) :\n${passages.map((p) => `- ${String(p.text).slice(0, 650)}`).join('\n')}`)
   }
   if (location) {
     parts.push(
