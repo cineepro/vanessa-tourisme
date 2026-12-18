@@ -43,15 +43,10 @@ import { validateImageFile } from './storage.service'
 /* ------------------------------------------------------------
    Permissions des documents créés par une agence
 ------------------------------------------------------------ */
-export function teamPermissions(teamId: string): string[] {
-  return [
-    Permission.read(Role.any()),
-    Permission.update(Role.team(teamId)),
-    Permission.update(Role.label('superadmin')),
-    Permission.delete(Role.team(teamId, 'owner')),
-    Permission.delete(Role.team(teamId, 'admin')),
-    Permission.delete(Role.label('superadmin')),
-  ]
+// Seul le superadmin gère le contenu : plus de droits liés à une équipe d'agence. Appwrite refuse (401) qu'un
+// utilisateur attribue à un document un rôle qu'il ne possède pas (ex. l'équipe d'une agence dont il n'est pas membre).
+export function teamPermissions(_teamId?: string): string[] {
+  return [Permission.read(Role.any()), Permission.update(Role.label('superadmin')), Permission.delete(Role.label('superadmin'))]
 }
 
 const emptyToNull = (value: string | null | undefined): string | null => {
