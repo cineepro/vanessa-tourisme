@@ -38,9 +38,11 @@ export default async ({ req, res, log, error }) => {
   const event = String(req.headers['x-appwrite-event'] || '')
   try {
     if (event) {
-      // Événement : databases.<db>.collections.<col>.documents.<id>.<create|update|delete>
+      // Événement : databases.<db>.collections.<col>.documents.<id>.<create|update|delete> (ou tables / rows)
       const action = event.split('.').pop()
-      const kind = event.includes(`.collections.${SITES}.`) ? 'site' : event.includes(`.collections.${ARTICLES}.`) ? 'article' : null
+      // Appwrite peut annoncer le même événement en « collections/documents » ou en « tables/rows » : on accepte les deux.
+      const inTable = (id) => event.includes(`.collections.${id}.`) || event.includes(`.tables.${id}.`)
+      const kind = inTable(SITES) ? 'site' : inTable(ARTICLES) ? 'article' : null
       let doc = null
       try {
         doc = req.bodyJson ?? JSON.parse(req.body || '{}')
