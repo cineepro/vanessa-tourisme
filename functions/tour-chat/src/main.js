@@ -321,6 +321,10 @@ async function sendRoute({ api, user, body, error }) {
     mode,
   })
   const latencyMs = Date.now() - startedAt
+  console.log(
+    `[chat] envoyé : consignes+contexte ${system.length} car., historique ${history.length} msg (${history.reduce((n, m) => n + m.content.length, 0)} car.), question ${input.message.length} car. | ` +
+      `compté par l'API : ${answer.tokensIn ?? '?'} jetons entrée, ${answer.tokensOut ?? '?'} sortie | recherche : ${passages === null ? 'repli (Qdrant non utilisé)' : `${passages.length} passage(s)`} | ${latencyMs} ms`,
+  )
 
   /* 5. Enregistrement (seulement maintenant : rien n'est gardé si Vanessa a échoué) */
   const replyNorm = norm(answer.reply)
